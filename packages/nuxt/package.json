@@ -1,6 +1,6 @@
 {
   "name": "@minihog/nuxt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Nuxt module for MiniHog with a same-origin PostHog proxy and deferred startup.",
   "type": "module",
   "sideEffects": false,

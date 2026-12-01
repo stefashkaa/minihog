@@ -9,12 +9,12 @@
   },
   "dependencies": {
     "@minihog/nuxt": "workspace:^",
-    "nuxt": "4.6.4",
-    "vue": "3.5.45"
+    "nuxt": "4.7.1",
+    "vue": "3.5.46"
   },
   "devDependencies": {
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14",
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.11"
   }
 }

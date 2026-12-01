@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node.js 26.x and pnpm 12.18.0.
+Use Node.js 26.x and pnpm 12.25.1.
 
 ```sh
 pnpm install

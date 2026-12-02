@@ -1,6 +1,8 @@
 import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { formatContributorSections, readReleaseContributors } from './release-contributors.mts';
+
 interface PackageJson {
   name?: string;
   private?: boolean;
@@ -42,7 +44,21 @@ if (!releaseNotesPath) {
   throw new Error('RELEASE_NOTES_PATH must point to the release notes output file');
 }
 
-await writeFile(releaseNotesPath, `${releaseNotes}\n`);
+const versions = [...changelog.matchAll(/^##\s+(\S+)\s*$/gm)].map((match) => match[1]);
+const previousVersion = versions[versions.indexOf(version) + 1];
+if (previousVersion && !isSemver(previousVersion)) {
+  throw new Error(`Core changelog has an invalid previous version: ${previousVersion}`);
+}
+const contributors = await readReleaseContributors({
+  directory: rootDirectory,
+  version,
+  previousVersion,
+  excludedContributors: process.env.RELEASE_EXCLUDED_CONTRIBUTORS?.split(','),
+  repository: process.env.GITHUB_REPOSITORY ?? 'stefashkaa/minihog',
+  token: process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? ''
+});
+
+await writeFile(releaseNotesPath, `${releaseNotes}\n\n${formatContributorSections(contributors)}\n`);
 
 if (process.env.GITHUB_OUTPUT) {
   const versionWithoutBuild = version.split('+', 1)[0]!;

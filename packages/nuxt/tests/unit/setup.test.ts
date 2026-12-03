@@ -82,6 +82,14 @@ test('validates proxy paths and handles explicit assets origin and optional sett
   expect(app.options.runtimeConfig.public.minihog!.client).toEqual({});
 });
 
+test('proxy path normalization handles long slash runs before validation', () => {
+  const suffix = '/'.repeat(20000);
+  expect(() => module.setup(options({ proxyPath: '/tracking' + suffix + 'x' }), nuxt())).toThrow('absolute local path');
+  const app = nuxt();
+  module.setup(options({ proxyPath: '/tracking' + suffix }), app);
+  expect(app.options.runtimeConfig.minihog!.path).toBe('/tracking');
+});
+
 test('template includes exactly the enabled features and gates remote restrictions', () => {
   const source = initializerSource({
     browser: { autocapture: false },

@@ -78,6 +78,14 @@ test.each([
   expect(fetch.mock.calls[0]![0]).toBe(`${expected}/array/test/config`);
 });
 
+test('remote config preserves internal slash runs and removes trailing slashes', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({}));
+  const { client } = fixture({ fetch });
+  const host = 'https://assets.example/' + '/'.repeat(20000) + 'config';
+  await getRemoteConfig(client, host + '///');
+  expect(fetch.mock.calls[0]![0]).toBe(`${host}/array/test/config`);
+});
+
 test('headless surveys handle consent, missing data, HTTP errors and supplied responses', async () => {
   const fetch = vi
     .fn()
@@ -210,4 +218,39 @@ test('exceptions parse supported stack frames and tolerate arbitrary values and 
   captureException(client, 'string');
   expect(events[1]!.properties).toHaveProperty('$exception_list.0.stacktrace.frames', []);
   expect(events[2]!.properties).toHaveProperty('$exception_list.0.value', 'string');
+});
+
+test('exception parsing preserves named, anonymous, file, eval and whitespace-separated frames', () => {
+  const { client, events } = fixture();
+  const error = new Error('bad');
+  error.stack = [
+    'Error: bad',
+    ' at work (https://app.test/a(b).js:5:9)',
+    ' at file:///C:/app/main.js:10:20',
+    ' at eval (eval at work (https://app.test/a.js:3:4), https://app.test/b.js:6:7)',
+    ' at work\r (https://app.test/c.js:8:9)',
+    ' at bad\rname (https://app.test/d.js:1:2)',
+    ' native'
+  ].join('\n');
+  captureException(client, error);
+  expect(events[0]!.properties).toHaveProperty('$exception_list.0.stacktrace.frames', [
+    { function: 'work', filename: 'https://app.test/c.js', lineno: 8, colno: 9, in_app: true },
+    {
+      function: 'eval (eval at work',
+      filename: 'https://app.test/a.js:3:4), https://app.test/b.js',
+      lineno: 6,
+      colno: 7,
+      in_app: true
+    },
+    { function: undefined, filename: 'file:///C:/app/main.js', lineno: 10, colno: 20, in_app: true },
+    { function: 'work', filename: 'https://app.test/a(b).js', lineno: 5, colno: 9, in_app: true }
+  ]);
+});
+
+test('exception parsing rejects long malformed stack lines without ambiguous prefix matching', () => {
+  const { client, events } = fixture();
+  const error = new Error('bad');
+  error.stack = 'Error: bad\n at x' + ' '.repeat(20000) + 'x\n' + '(https://a.test/'.repeat(1000) + '!';
+  captureException(client, error);
+  expect(events[0]!.properties).toHaveProperty('$exception_list.0.stacktrace.frames', []);
 });

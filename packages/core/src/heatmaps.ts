@@ -36,7 +36,8 @@ export function startHeatmaps(client: MiniHog): Cleanup {
 
   function add(point: Point, url = location.href) {
     if (client.hasOptedOut()) return;
-    (buffer[url] ??= []).push(point);
+    buffer[url] ??= [];
+    buffer[url].push(point);
     if (++count >= 500) flush();
     if (!timer && count) timer = setTimeout(flush, 5000);
   }

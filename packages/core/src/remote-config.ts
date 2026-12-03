@@ -29,7 +29,7 @@ export async function getRemoteConfig(client: MiniHog, assetsHost?: string): Pro
   const current = context(client);
   const host = (
     assetsHost ?? client.apiHost.replace(/^https:\/\/(us|eu)\.i\.posthog\.com$/, 'https://$1-assets.i.posthog.com')
-  ).replace(/\/+$/, '');
+  ).replace(/(?<!\/)\/+$/, '');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), current.options.requestTimeoutMs ?? 10000);
   const unsubscribe = client.onConsentChange((enabled) => {

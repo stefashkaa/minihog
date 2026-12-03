@@ -13,32 +13,31 @@ const privateSelector = '.ph-no-capture,.ph-sensitive,.nocapture,[data-ph-no-cap
 
 function browserProperties(): Properties {
   const agent = navigator.userAgent;
-  const browser = /Edg\//.test(agent)
-    ? 'Microsoft Edge'
-    : /Firefox\//.test(agent)
-      ? 'Firefox'
-      : /Chrome\//.test(agent)
-        ? 'Chrome'
-        : /Safari\//.test(agent)
-          ? 'Safari'
-          : 'Other';
-  const version = agent.match(/(?:Edg|Firefox|Chrome|Version)\/(\d+)/)?.[1];
-  const os = /Android/.test(agent)
-    ? 'Android'
-    : /iPhone|iPad/.test(agent)
-      ? 'iOS'
-      : /Mac/.test(agent)
-        ? 'Mac OS X'
-        : /Windows/.test(agent)
-          ? 'Windows'
-          : /Linux/.test(agent)
-            ? 'Linux'
-            : 'Other';
+  const browser = (() => {
+    if (/Edg\//.test(agent)) return 'Microsoft Edge';
+    if (/Firefox\//.test(agent)) return 'Firefox';
+    if (/Chrome\//.test(agent)) return 'Chrome';
+    if (/Safari\//.test(agent)) return 'Safari';
+    return 'Other';
+  })();
+  const version = /(?:Edg|Firefox|Chrome|Version)\/(\d+)/.exec(agent)?.[1];
+  const os = (() => {
+    if (/Android/.test(agent)) return 'Android';
+    if (/iPhone|iPad/.test(agent)) return 'iOS';
+    if (/Mac/.test(agent)) return 'Mac OS X';
+    if (/Windows/.test(agent)) return 'Windows';
+    if (/Linux/.test(agent)) return 'Linux';
+    return 'Other';
+  })();
   return {
     $browser: browser,
     $browser_version: Number(version ?? 0),
     $os: os,
-    $device_type: /iPad|Tablet/.test(agent) ? 'Tablet' : /Mobi|iPhone|Android/.test(agent) ? 'Mobile' : 'Desktop',
+    $device_type: (() => {
+      if (/iPad|Tablet/.test(agent)) return 'Tablet';
+      if (/Mobi|iPhone|Android/.test(agent)) return 'Mobile';
+      return 'Desktop';
+    })(),
     $screen_height: screen.height,
     $screen_width: screen.width,
     $viewport_height: innerHeight,
@@ -59,8 +58,23 @@ function referrerProperties(): Properties {
   return { $referrer: document.referrer || '$direct', $referring_domain: domain };
 }
 
-function elements(target: Element, captureText: boolean): Properties[] {
-  const chain: Properties[] = [];
+interface ElementProperties extends Properties {
+  attr__class?: string;
+}
+
+function addElementText(element: Element, tag: string, entry: ElementProperties) {
+  if (
+    !/^(a|button|label|span)$/.test(tag) ||
+    element.querySelector(`input,textarea,[contenteditable],${privateSelector}`)
+  )
+    return;
+  const text = element.textContent?.trim().slice(0, 255);
+  // Keep obvious email addresses and long numeric identifiers out of autocapture.
+  if (text && !/@|\d{6,}/.test(text)) entry.$el_text = text;
+}
+
+function elements(target: Element, captureText: boolean): ElementProperties[] {
+  const chain: ElementProperties[] = [];
   let element: Element | null = target;
   while (element && chain.length < 10) {
     const tag = element.tagName.toLowerCase();
@@ -72,33 +86,25 @@ function elements(target: Element, captureText: boolean): Properties[] {
       if (sibling.tagName === element.tagName) nthOfType++;
       sibling = sibling.previousElementSibling;
     }
-    const entry: Properties = { tag_name: tag, nth_child: nthChild, nth_of_type: nthOfType };
+    const entry: ElementProperties = { tag_name: tag, nth_child: nthChild, nth_of_type: nthOfType };
     if (element.id) entry.attr__id = element.id;
     if (element.classList.length) entry.attr__class = [...element.classList].join(' ');
     if (element instanceof HTMLAnchorElement) entry.attr__href = element.href;
-    if (
-      captureText &&
-      /^(a|button|label|span)$/.test(tag) &&
-      !element.querySelector(`input,textarea,[contenteditable],${privateSelector}`)
-    ) {
-      const text = element.textContent?.trim().slice(0, 255);
-      // Keep obvious email addresses and long numeric identifiers out of autocapture.
-      if (text && !/@|\d{6,}/.test(text)) entry.$el_text = text;
-    }
+    if (captureText) addElementText(element, tag, entry);
     chain.push(entry);
     element = element.parentElement;
   }
   return chain;
 }
 
-function elementsChain(chain: Properties[]): string {
-  const quote = (value: unknown) => String(value).replaceAll('"', '\\"');
+const escapedQuote = String.raw`\"`;
+
+// Canonical element chains must use the same code-unit ordering in every locale.
+function elementsChain(chain: ElementProperties[]): string {
+  const quote = (value: unknown) => String(value).replaceAll('"', escapedQuote);
   return chain
     .map((element) => {
-      const classes = String(element.attr__class ?? '')
-        .split(/\s+/)
-        .filter(Boolean)
-        .sort();
+      const classes = (element.attr__class ?? '').split(/\s+/).filter(Boolean).sort();
       const attributes: Properties = { 'nth-child': element.nth_child, 'nth-of-type': element.nth_of_type };
       for (const [name, value] of Object.entries(element)) if (name.startsWith('attr__')) attributes[name] = value;
       if (element.$el_text) attributes.text = element.$el_text;
@@ -108,7 +114,7 @@ function elementsChain(chain: Properties[]): string {
         .sort()
         .map((key) => `${quote(key)}="${quote(attributes[key])}"`)
         .join('');
-      return `${element.tag_name}${classes.map((name) => `.${name.replaceAll('"', '')}`).join('')}:${properties}`;
+      return `${element.tag_name}${classes.map((name) => '.' + name.replaceAll('"', '')).join('')}:${properties}`;
     })
     .join(';');
 }
@@ -261,9 +267,7 @@ export function startBrowserCapture(client: MiniHog, options: BrowserOptions = {
         page = undefined;
         pageview();
       }
-    })
-  );
-  removers.push(
+    }),
     client.onSessionChange(() => {
       for (const name of ['url', 'host', 'pathname', 'referrer', 'referring_domain'])
         client.unregister(`$session_entry_${name}`);

@@ -3,7 +3,7 @@ import { onINP, onLCP } from 'web-vitals/attribution';
 import type { Metric } from 'web-vitals';
 import type { Cleanup, MiniHog, Properties } from './types.js';
 
-const allowedAttribution = [
+const allowedAttribution = new Set([
   'interactionTarget',
   'interactionType',
   'inputDelay',
@@ -16,7 +16,7 @@ const allowedAttribution = [
   'resourceLoadDelay',
   'resourceLoadDuration',
   'elementRenderDelay'
-];
+]);
 
 /** Uses Google's metric algorithms, with PostHog's INP/LCP attribution fields. */
 export function startWebVitals(client: MiniHog, allowed = ['CLS', 'FCP', 'INP', 'LCP']): Cleanup {
@@ -26,7 +26,7 @@ export function startWebVitals(client: MiniHog, allowed = ['CLS', 'FCP', 'INP', 
     if (!active || client.hasOptedOut() || !allowed.includes(metric.name)) return;
     const attribution: Properties = {};
     for (const [name, value] of Object.entries(metric.attribution ?? {})) {
-      if (allowedAttribution.includes(name) && (typeof value === 'string' || typeof value === 'number'))
+      if (allowedAttribution.has(name) && (typeof value === 'string' || typeof value === 'number'))
         attribution[name] = value;
     }
     client.capture(

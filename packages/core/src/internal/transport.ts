@@ -77,6 +77,38 @@ export function createTransport(token: string, host: string, options: MiniHogOpt
     }
   }
 
+  function retryBatch(batch: Pending[]) {
+    for (const item of batch) {
+      if (++item.attempts <= (options.maxRetries ?? 3) && queuedBytes + item.bytes <= queueLimit) {
+        queue.push(item);
+        queuedBytes += item.bytes;
+      }
+    }
+    schedule(Math.min(30000, 1000 * 2 ** (batch[0]?.attempts ?? 1)));
+  }
+
+  function fillBatch(batch: Pending[], limit: number, endpoint: Pending['endpoint']) {
+    let bytes = 0;
+    while (batch.length < limit && queue[0]?.endpoint === endpoint) {
+      const item = queue[0]!;
+      if (batch.length && bytes + item.bytes > BEACON_LIMIT) break;
+      batch.push(queue.shift()!);
+      queuedBytes -= item.bytes;
+      bytes += item.bytes;
+    }
+    return bytes;
+  }
+
+  function checkResponse(response: Response) {
+    if (response.ok) return;
+    const retryable = response.status === 429 || response.status === 408 || response.status >= 500;
+    if (!retryable) {
+      error(new Error(`MiniHog ingestion rejected events: HTTP ${response.status}.`));
+      return;
+    }
+    throw new Error(`MiniHog ingestion temporarily unavailable: HTTP ${response.status}.`);
+  }
+
   async function send(beacon: boolean) {
     const currentGeneration = generation;
     let remaining = queue.length;
@@ -84,15 +116,8 @@ export function createTransport(token: string, host: string, options: MiniHogOpt
     while (remaining > 0 && queue.length && !stopped && generation === currentGeneration) {
       const endpoint = queue[0]!.endpoint;
       const batch: Pending[] = [];
-      let bytes = 0;
-      while (remaining > 0 && queue[0]?.endpoint === endpoint) {
-        const item = queue[0]!;
-        if (batch.length && bytes + item.bytes > BEACON_LIMIT) break;
-        batch.push(queue.shift()!);
-        queuedBytes -= item.bytes;
-        bytes += item.bytes;
-        remaining--;
-      }
+      const bytes = fillBatch(batch, remaining, endpoint);
+      remaining -= batch.length;
       const events = `[${batch.map((item) => item.json).join(',')}]`;
       const body = endpoint === '/s/' ? events : `${batchPrefix}${events}}`;
       // Reuse UTF-8 sizes measured at capture time; brackets and commas are ASCII.
@@ -104,12 +129,11 @@ export function createTransport(token: string, host: string, options: MiniHogOpt
           !options.fetch &&
           beaconBytes + bodyBytes < 60 * 1024 &&
           typeof navigator !== 'undefined' &&
-          navigator.sendBeacon
+          navigator.sendBeacon &&
+          navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))
         ) {
-          if (navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) {
-            beaconBytes += bodyBytes;
-            continue;
-          }
+          beaconBytes += bodyBytes;
+          continue;
         }
         const controller = new AbortController();
         controllers.add(controller);
@@ -129,25 +153,11 @@ export function createTransport(token: string, host: string, options: MiniHogOpt
           clearTimeout(timeout);
           controllers.delete(controller);
         }
-        if (!response.ok) {
-          const retryable = response.status === 429 || response.status === 408 || response.status >= 500;
-          if (!retryable) {
-            error(new Error(`MiniHog ingestion rejected events: HTTP ${response.status}.`));
-            continue;
-          }
-          throw new Error(`MiniHog ingestion temporarily unavailable: HTTP ${response.status}.`);
-        }
+        checkResponse(response);
       } catch (cause) {
         if (generation !== currentGeneration || stopped) return;
         error(cause);
-        const retry = batch.filter((item) => ++item.attempts <= (options.maxRetries ?? 3));
-        for (const item of retry) {
-          if (queuedBytes + item.bytes <= queueLimit) {
-            queue.push(item);
-            queuedBytes += item.bytes;
-          }
-        }
-        schedule(Math.min(30000, 1000 * 2 ** (batch[0]?.attempts ?? 1)));
+        retryBatch(batch);
         break;
       }
     }

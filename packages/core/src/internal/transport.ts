@@ -129,8 +129,7 @@ export function createTransport(token: string, host: string, options: MiniHogOpt
           !options.fetch &&
           beaconBytes + bodyBytes < 60 * 1024 &&
           typeof navigator !== 'undefined' &&
-          navigator.sendBeacon &&
-          navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))
+          navigator.sendBeacon?.(url, new Blob([body], { type: 'text/plain' }))
         ) {
           beaconBytes += bodyBytes;
           continue;

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const temporary = await mkdtemp(join(tmpdir(), 'minihog-npm-'));
+// This developer-only check uses the caller's package-manager toolchain, including version-manager PATH entries.
 try {
   await mkdir('output', { recursive: true });
   const archive = resolve('output/minihog-core.tgz');
@@ -23,9 +24,10 @@ try {
   };
   const entries = Object.keys(metadata.exports).filter((entry) => entry !== './package.json');
   const source = entries
-    .map(
-      (entry) => `await import(${JSON.stringify(entry === '.' ? '@minihog/core' : `@minihog/core/${entry.slice(2)}`)});`
-    )
+    .map((entry) => {
+      const specifier = entry === '.' ? '@minihog/core' : `@minihog/core/${entry.slice(2)}`;
+      return `await import(${JSON.stringify(specifier)});`;
+    })
     .join('\n');
   execFileSync(process.execPath, ['--input-type=module', '-e', source], { cwd: temporary, stdio: 'pipe' });
   await writeFile(

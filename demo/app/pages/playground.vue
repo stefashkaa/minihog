@@ -46,20 +46,24 @@ onMounted(() => {
       selected.value = 0;
       return event;
     },
-    async fetch(url, init) {
-      if (String(url).includes('/flags/'))
-        return Response.json({
-          flags: {
-            welcome: {
-              enabled: true,
-              variant: variant.value,
-              metadata: { payload: JSON.stringify({ label: variant.value === 'control' ? 'Welcome' : 'Hello there' }) }
+    fetch(url, init) {
+      return Promise.resolve().then(() => {
+        if (String(url).includes('/flags/'))
+          return Response.json({
+            flags: {
+              welcome: {
+                enabled: true,
+                variant: variant.value,
+                metadata: {
+                  payload: JSON.stringify({ label: variant.value === 'control' ? 'Welcome' : 'Hello there' })
+                }
+              }
             }
-          }
-        });
-      const body = JSON.parse(String(init?.body));
-      delivered.value += body.batch?.length ?? 0;
-      return Response.json({ status: 1 });
+          });
+        const body = JSON.parse(String(init?.body));
+        delivered.value += body.batch?.length ?? 0;
+        return Response.json({ status: 1 });
+      });
     }
   });
   ready.value = true;
@@ -168,7 +172,9 @@ async function evaluate() {
           </div>
           <pre class="flag-result" aria-live="polite">{{ result }}</pre>
         </section>
-        <p class="feedback" role="status">{{ message || 'Ready when you are.' }}</p>
+        <p class="feedback">
+          <output>{{ message || 'Ready when you are.' }}</output>
+        </p>
       </div>
       <div class="event-panel">
         <div class="code-bar">
@@ -190,6 +196,7 @@ async function evaluate() {
               {{ event.event }}
             </button>
           </div>
+          <!-- Keep the scrollable payload reachable by keyboard. -->
           <pre class="event-json" tabindex="0" aria-label="Selected event JSON">{{ preview }}</pre>
         </template>
         <div class="stream-footer">In-memory persistence · No network requests</div>

@@ -13,40 +13,41 @@ const posthogDirectory = dirname(fileURLToPath(import.meta.resolve('posthog-js/p
 const metadata = JSON.parse(await readFile(resolve(posthogDirectory, 'package.json'), 'utf8')) as { version: string };
 const remote = JSON.parse(await readFile(resolve(root, 'packages/nuxt/tests/fixtures/recording-enabled.json'), 'utf8'));
 const scripts = new Map<string, Uint8Array>();
+const pages = new Map<string, string>();
 const modes = ['events', 'events-slim', 'browser', 'diagnostics'] as const;
 const clients = ['minihog', 'posthog'] as const;
 const samples: Record<string, { gzipBytes: number; scriptMs: number; captureMs: number; scripts: string[] }[]> = {};
+const buttons = Array.from({ length: 250 }, (_, index) => `<button>Action ${index}</button>`).join('');
 
-for (const mode of modes) {
+const fixtures = modes.flatMap((mode) => {
   const browser = !mode.startsWith('events');
   const diagnostics = mode === 'diagnostics';
-  const minihog = `
-    import { createMiniHog } from '@minihog/core';
-    ${browser ? "import { startBrowserCapture } from '@minihog/core/browser';" : ''}
-    ${
-      diagnostics
-        ? `import { startSessionReplay } from '@minihog/core/replay';
+  const diagnosticImports = `import { startSessionReplay } from '@minihog/core/replay';
       import { startHeatmaps } from '@minihog/core/heatmaps';
       import { startWebVitals } from '@minihog/core/web-vitals';
       import { consoleRecordingPlugin } from '@minihog/core/replay-console';
-      import { networkTimingPlugin } from '@minihog/core/replay-network';`
-        : ''
-    }
+      import { networkTimingPlugin } from '@minihog/core/replay-network';`;
+  const diagnosticSetup = `startHeatmaps(client); startWebVitals(client);
+      const replay = startSessionReplay(client, {plugins: [consoleRecordingPlugin(), networkTimingPlugin('/ingest')]});`;
+  const minihog = `
+    import { createMiniHog } from '@minihog/core';
+    ${browser ? "import { startBrowserCapture } from '@minihog/core/browser';" : ''}
+    ${diagnostics ? diagnosticImports : ''}
     window.acceptedBenchmarkEvents = 0;
     const client = createMiniHog('phc_benchmark', {apiHost: '/ingest', persistence: 'memory', migratePostHog: false, personProfiles: 'identified_only', flushIntervalMs: 60000,
       beforeSend: event => { if (event.event === 'benchmark_action') window.acceptedBenchmarkEvents++; return event; }});
     ${browser ? 'startBrowserCapture(client);' : ''}
-    ${
-      diagnostics
-        ? `startHeatmaps(client); startWebVitals(client);
-      const replay = startSessionReplay(client, {plugins: [consoleRecordingPlugin(), networkTimingPlugin('/ingest')]});`
-        : ''
-    }
+    ${diagnostics ? diagnosticSetup : ''}
     window.captureBenchmark = (index) => client.capture('benchmark_action', {index, component: 'comparison', active: true});
     window.benchmarkReady = () => ${diagnostics ? 'replay.isRecording()' : 'true'};
   `;
+  let posthogEntry = 'posthog-js';
+  if (!diagnostics) {
+    posthogEntry =
+      mode === 'events-slim' ? 'posthog-js/dist/module.slim.no-external.js' : 'posthog-js/dist/module.no-external.js';
+  }
   const posthog = `
-    import posthog from '${diagnostics ? 'posthog-js' : mode === 'events-slim' ? 'posthog-js/dist/module.slim.no-external.js' : 'posthog-js/dist/module.no-external.js'}';
+    import posthog from '${posthogEntry}';
     window.acceptedBenchmarkEvents = 0;
     posthog.init('phc_benchmark', {
       api_host: location.origin + '/ingest', defaults: '2026-05-30', persistence: 'memory', person_profiles: 'identified_only', opt_out_useragent_filter: true,
@@ -61,10 +62,13 @@ for (const mode of modes) {
     window.captureBenchmark = (index) => posthog.capture('benchmark_action', {index, component: 'comparison', active: true});
     window.benchmarkReady = () => ${diagnostics ? 'posthog.sessionRecordingStarted()' : 'true'};
   `;
-  for (const [client, source] of [
-    ['minihog', minihog],
-    ['posthog', posthog]
-  ] as const) {
+  return [
+    { entry: `minihog-${mode}`, source: minihog },
+    { entry: `posthog-${mode}`, source: posthog }
+  ];
+});
+const bundles = await Promise.all(
+  fixtures.map(async ({ entry, source }) => {
     const result = await build({
       stdin: { contents: source, resolveDir: resolve(root, 'packages/core') },
       nodePaths: [resolve(root, 'node_modules')],
@@ -75,9 +79,17 @@ for (const mode of modes) {
       write: false,
       logLevel: 'silent'
     });
-    scripts.set(`/${client}-${mode}.js`, result.outputFiles[0]!.contents);
-    samples[`${client}-${mode}`] = [];
-  }
+    return { entry, code: result.outputFiles[0]!.contents };
+  })
+);
+for (const { entry, code } of bundles) {
+  scripts.set(`/${entry}.js`, code);
+  samples[entry] = [];
+  // Build documents only from fixed fixture names, never from request input or asset paths.
+  pages.set(
+    entry,
+    `<!doctype html><html lang="en"><head><title>Analytics benchmark</title></head><body><main><h1>Analytics benchmark</h1>${buttons}<input value="MASKED_VALUE"></main><script type="module" src="/${entry}.js"></script></body></html>`
+  );
 }
 
 let downloaded = new Set<string>();
@@ -120,15 +132,13 @@ const server = createServer(async (request, response) => {
       response.end('{"status":1}');
       return;
     }
-    const entry = url.searchParams.get('entry');
-    assert.ok(entry && scripts.has(`/${entry}.js`));
-    response.setHeader('Content-Type', 'text/html');
-    response.end(
-      `<!doctype html><html lang="en"><head><title>Analytics benchmark</title></head><body><main><h1>Analytics benchmark</h1>${Array.from({ length: 250 }, (_, i) => `<button>Action ${i}</button>`).join('')}<input value="MASKED_VALUE"></main><script type="module" src="/${entry}.js"></script></body></html>`
-    );
-  } catch (error) {
-    response.writeHead(404);
-    response.end(String(error));
+    const page = pages.get(url.searchParams.get('entry') ?? '');
+    assert.ok(page);
+    response.setHeader('Content-Type', 'text/html; charset=utf-8');
+    response.end(page);
+  } catch {
+    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    response.end('Not found');
   }
 });
 await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
@@ -140,6 +150,7 @@ const browser = await chromium.launch().catch((error: unknown) => {
   throw error;
 });
 try {
+  // Keep measurements sequential: concurrent contexts share CPU and the downloaded-asset set.
   for (let round = 0; round < 7; round++) {
     for (const mode of modes) {
       for (const client of round % 2 ? [...clients].reverse() : clients) {
@@ -183,7 +194,7 @@ try {
           gzipBytes,
           scriptMs: (metrics.metrics.find((metric) => metric.name === 'ScriptDuration')?.value ?? 0) * 1000,
           captureMs,
-          scripts: [...downloaded].sort()
+          scripts: [...downloaded].sort((left, right) => left.localeCompare(right))
         });
         await context.close();
       }

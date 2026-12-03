@@ -2,6 +2,7 @@ import { browserStorage, contexts, legacyState, object, read, uuid, validSession
 import type { State } from './internal/state.js';
 import { createTransport } from './internal/transport.js';
 import type { SerializedProperty } from './internal/transport.js';
+import { trimTrailingSlashes } from './internal/url.js';
 import { VERSION } from './internal/version.js';
 import type { CaptureEvent, CaptureOptions, Cleanup, MiniHog, MiniHogOptions, Properties } from './types.js';
 
@@ -15,10 +16,20 @@ export type {
   StorageLike
 } from './types.js';
 
+function initialString(value: unknown, fallback: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (typeof fallback === 'string') return fallback;
+}
+
+function initialSession(value: unknown, fallback: unknown): State['session'] | undefined {
+  if (validSession(value)) return value;
+  if (validSession(fallback)) return fallback;
+}
+
 /** No global singleton, DOM instrumentation, remote scripts, or requests at import time. */
 export function createMiniHog(token: string, options: MiniHogOptions = {}): MiniHog {
   if (!token.trim()) throw new Error('MiniHog requires a public PostHog project token.');
-  const apiHost = (options.apiHost ?? 'https://us.i.posthog.com').replace(/\/+$/, '');
+  const apiHost = trimTrailingSlashes(options.apiHost ?? 'https://us.i.posthog.com');
   const storage = options.persistence === 'memory' ? undefined : (options.storage ?? browserStorage());
   const key = options.persistenceKey ?? `minihog_${token}`;
   const consentKey = `${key}_consent`;
@@ -31,29 +42,15 @@ export function createMiniHog(token: string, options: MiniHogOptions = {}): Mini
   const stored = read(storage, key);
   const legacy = options.migratePostHog !== false ? legacyState(storage, token) : undefined;
   const initial = object(stored) ? stored : undefined;
-  const deviceId =
-    typeof initial?.deviceId === 'string'
-      ? initial.deviceId
-      : typeof legacy?.$device_id === 'string'
-        ? legacy.$device_id
-        : uuid();
+  const deviceId = initialString(initial?.deviceId, legacy?.$device_id) ?? uuid();
   const now = Date.now();
   const state: State = {
-    distinctId:
-      typeof initial?.distinctId === 'string'
-        ? initial.distinctId
-        : typeof legacy?.distinct_id === 'string'
-          ? legacy.distinct_id
-          : deviceId,
+    distinctId: initialString(initial?.distinctId, legacy?.distinct_id) ?? deviceId,
     deviceId,
     identified: initial ? initial.identified === true : legacy?.$user_state === 'identified',
     personProcessing: initial ? initial.personProcessing === true : legacy?.$epp === true,
     properties: object(initial?.properties) ? initial.properties : {},
-    session: validSession(initial?.session)
-      ? initial.session
-      : validSession(legacy?.$sesid)
-        ? legacy.$sesid
-        : [now, uuid(), now]
+    session: initialSession(initial?.session, legacy?.$sesid) ?? [now, uuid(), now]
   };
   const windowId = uuid();
   const cleanups = new Set<Cleanup>();

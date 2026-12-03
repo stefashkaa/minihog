@@ -106,7 +106,7 @@ export function startSessionReplay(client: MiniHog, options: ReplayOptions = {})
 
   function start() {
     if (stopped || idle || stopRecording || client.hasOptedOut() || typeof window === 'undefined') return;
-    const sample = (parseInt(sessionId.replaceAll('-', '').slice(-8), 16) >>> 0) / 2 ** 32;
+    const sample = (Number.parseInt(sessionId.replaceAll('-', '').slice(-8), 16) >>> 0) / 2 ** 32;
     if (sample >= sampleRate) return;
     if (activeRecorder && activeRecorder !== owner) {
       current.error(new Error('Only one session recorder can run in a document.'));

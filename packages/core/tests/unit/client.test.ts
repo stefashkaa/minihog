@@ -58,6 +58,43 @@ test('capture produces the public batch envelope and snapshots mutable propertie
   assert.equal(requests[0]!.init.credentials, 'omit');
 });
 
+test('API hosts remove only trailing slash runs', (t) => {
+  for (const [apiHost, expected] of [
+    ['', ''],
+    ['/api/_ph////', '/api/_ph'],
+    ['////', ''],
+    ['/api/\n', '/api/\n'],
+    ['https://example.test/é/😀///', 'https://example.test/é/😀'],
+    ['/api/' + '/'.repeat(20000), '/api'],
+    [`/api/${'/'.repeat(10000)}keep`, `/api/${'/'.repeat(10000)}keep`]
+  ]) {
+    const { client } = fixture(t, { apiHost });
+    assert.equal(client.apiHost, expected);
+  }
+});
+
+test('stored identities and sessions win over legacy values, with malformed fields falling back', (t) => {
+  const now = Date.now();
+  const legacy = { $device_id: 'legacy-device', distinct_id: 'legacy-person', $sesid: [now, 'legacy-session', now] };
+  for (const [stored, expected] of [
+    [
+      { deviceId: '', distinctId: '', session: [now, 'current-session', now] },
+      { device: '', person: '', session: 'current-session' }
+    ],
+    [
+      { deviceId: 1, distinctId: false, session: [] },
+      { device: 'legacy-device', person: 'legacy-person', session: 'legacy-session' }
+    ]
+  ] as const) {
+    const storage = memory({ minihog_phc_test: JSON.stringify(stored), ph_phc_test_posthog: JSON.stringify(legacy) });
+    const { client } = fixture(t, { persistence: 'localStorage', storage });
+    assert.equal(client.getDistinctId(), expected.person);
+    const event = client.capture('restored');
+    assert.equal(event?.properties.$device_id, expected.device);
+    assert.equal(event?.properties.$session_id, expected.session);
+  }
+});
+
 test('PostHog identity, device, and current session migrate without a new visitor', (t) => {
   const now = Date.now();
   const storage = memory({

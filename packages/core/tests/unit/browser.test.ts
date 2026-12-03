@@ -20,6 +20,7 @@ test.each([
   ['Mozilla iPhone Version/18 Safari/', 'Safari', 'iOS', 'Mobile'],
   ['Mozilla iPad Version/18 Safari/', 'Safari', 'iOS', 'Tablet'],
   ['Mozilla Mac Chrome/120', 'Chrome', 'Mac OS X', 'Desktop'],
+  ['Chrome/120 Firefox/130 Edg/140 Mac Android iPad', 'Microsoft Edge', 'Android', 'Tablet'],
   ['Custom', 'Other', 'Other', 'Desktop']
 ])('attributes browser %s without extra requests', (agent, browser, os, device) => {
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(agent);
@@ -107,13 +108,13 @@ test('consent and session changes refresh attribution without duplicate views', 
 
 test('autocapture records selectors and safe text, suppresses private content and input values', () => {
   document.body.innerHTML =
-    '<div><i></i><button id="first" class="z a">Save</button><button><span>Next</span></button><a href="#">Link</a><button>me@example.com</button><button>123456789</button><label><input value="secret"></label><input type="password"><div contenteditable="true">Private</div><div class="ph-sensitive"><button>Private</button></div><div>Plain</div></div>';
+    '<div><i></i><button id="first" class="z a Z ä A">Save</button><button><span>Next</span></button><a href="#">Link</a><button>me@example.com</button><button>123456789</button><label><input value="secret"></label><input type="password"><div contenteditable="true">Private</div><div class="ph-sensitive"><button>Private</button></div><div>Plain</div></div>';
   const { client, events } = fixture();
   startBrowserCapture(client);
   for (const node of document.querySelectorAll('button,span,a,label,input,[contenteditable],div')) click(node);
   document.dispatchEvent(new Event('click'));
   const captured = events.filter((e) => e.event === '$autocapture');
-  expect(captured[0]!.properties.$elements_chain).toContain('button.a.z:');
+  expect(captured[0]!.properties.$elements_chain).toContain('button.A.Z.a.z.ä:');
   expect(captured[0]!.properties.$elements).toHaveProperty(
     '0',
     expect.objectContaining({

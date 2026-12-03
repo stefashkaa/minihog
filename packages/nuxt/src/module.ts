@@ -34,16 +34,13 @@ export default defineNuxtModule<ModuleOptions>({
     ) {
       throw new Error('minihog.host must be an HTTP(S) origin without credentials, a path, or query parameters.');
     }
-    const path = options.proxyPath!.replace(/\/+$/, '');
+    const path = options.proxyPath!.replace(/(?<!\/)\/+$/, '');
     if (!/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+$/.test(path))
       throw new Error('minihog.proxyPath must be an absolute local path.');
-    const assetsHost =
-      options.assetsHost ??
-      (host.hostname === 'eu.i.posthog.com'
-        ? 'https://eu-assets.i.posthog.com'
-        : host.hostname === 'us.i.posthog.com'
-          ? 'https://us-assets.i.posthog.com'
-          : host.origin);
+    let defaultAssetsHost = host.origin;
+    if (host.hostname === 'eu.i.posthog.com') defaultAssetsHost = 'https://eu-assets.i.posthog.com';
+    else if (host.hostname === 'us.i.posthog.com') defaultAssetsHost = 'https://us-assets.i.posthog.com';
+    const assetsHost = options.assetsHost ?? defaultAssetsHost;
     const assets = new URL(assetsHost);
     if (
       !['http:', 'https:'].includes(assets.protocol) ||
@@ -83,7 +80,7 @@ export default defineNuxtModule<ModuleOptions>({
       'errors',
       ''
     ]) {
-      const specifier = `@minihog/core${entry ? `/${entry}` : ''}`;
+      const specifier = '@minihog/core' + (entry ? '/' + entry : '');
       nuxt.options.alias[specifier] = fileURLToPath(import.meta.resolve(specifier));
     }
     addPlugin({ src: resolver.resolve('./runtime/plugin.js'), order: -20 });

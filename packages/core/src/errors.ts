@@ -12,14 +12,19 @@ export function captureException(client: MiniHog, exception: unknown, properties
           type: 'raw',
           frames: (error.stack?.split('\n').slice(1) ?? [])
             .flatMap((line) => {
-              const match = line.trim().match(/^(?:at\s+)?(?:(.*?)\s*\()?((?:https?|file):.*?):(\d+):(\d+)\)?$/);
-              return match
+              line = line.trim().replace(/^at\s+/, '');
+              const suffix = line.split(/[\r\u2028\u2029]/).at(-1)!;
+              const location = /\((?:https?|file):/.exec(suffix);
+              const start = location ? line.length - suffix.length + location.index + 1 : 0;
+              const match = /^((?:https?|file):.*):(\d+):(\d+)\)?$/.exec(line.slice(start));
+              const name = start ? line.slice(0, start - 1).trim() : undefined;
+              return match && !/[\r\u2028\u2029]/.test(name ?? '')
                 ? [
                     {
-                      function: match[1]?.trim(),
-                      filename: match[2],
-                      lineno: Number(match[3]),
-                      colno: Number(match[4]),
+                      function: name,
+                      filename: match[1],
+                      lineno: Number(match[2]),
+                      colno: Number(match[3]),
                       in_app: true
                     }
                   ]

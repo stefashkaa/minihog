@@ -185,7 +185,8 @@ const payload = flags.getFeatureFlagPayload('new-checkout');`;
           Each extension is imported explicitly. Unused imports can be removed by your bundler. Prefix short paths below
           with <code>@minihog/core</code>.
         </p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="API entry points">
+        <!-- Keyboard focus lets users scroll the table when it overflows on narrow screens. -->
+        <section class="table-scroll" tabindex="0" aria-label="API entry points">
           <table>
             <thead>
               <tr>
@@ -206,7 +207,7 @@ const payload = flags.getFeatureFlagPayload('new-checkout');`;
               </tr>
             </tbody>
           </table>
-        </div>
+        </section>
       </section>
       <section id="replay">
         <h2>Replay & web vitals</h2>

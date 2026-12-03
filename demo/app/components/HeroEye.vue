@@ -18,18 +18,21 @@ interface HeroEyeProps {
 
 function hexToVec3(hex: string): [number, number, number] {
   const h = hex.replace('#', '');
-  return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+  return [
+    Number.parseInt(h.slice(0, 2), 16) / 255,
+    Number.parseInt(h.slice(2, 4), 16) / 255,
+    Number.parseInt(h.slice(4, 6), 16) / 255
+  ];
+}
+
+function hash(x: number, y: number, s: number): number {
+  let n = x * 374761393 + y * 668265263 + s * 1274126177;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
 function generateNoiseTexture(size = 256): Uint8Array {
   const data = new Uint8Array(size * size * 4);
-
-  function hash(x: number, y: number, s: number): number {
-    let n = x * 374761393 + y * 668265263 + s * 1274126177;
-    n = Math.imul(n ^ (n >>> 13), 1274126177);
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  }
-
   function noise(px: number, py: number, freq: number, seed: number): number {
     const fx = (px / size) * freq;
     const fy = (py / size) * freq;
@@ -37,7 +40,7 @@ function generateNoiseTexture(size = 256): Uint8Array {
     const iy = Math.floor(fy);
     const tx = fx - ix;
     const ty = fy - iy;
-    const w = freq | 0;
+    const w = Math.trunc(freq);
     const v00 = hash(((ix % w) + w) % w, ((iy % w) + w) % w, seed);
     const v10 = hash((((ix + 1) % w) + w) % w, ((iy % w) + w) % w, seed);
     const v01 = hash(((ix % w) + w) % w, (((iy + 1) % w) + w) % w, seed);
@@ -294,7 +297,7 @@ const setup = () => {
     window.removeEventListener('resize', resize);
     container.removeEventListener('mousemove', onMouseMove);
     container.removeEventListener('mouseleave', onMouseLeave);
-    container.removeChild(gl.canvas);
+    gl.canvas.remove();
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   };
 };

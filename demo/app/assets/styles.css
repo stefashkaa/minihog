@@ -19,6 +19,7 @@ button,
 input,
 select {
   font: inherit;
+  color: var(--text);
 }
 button,
 a {
@@ -34,11 +35,6 @@ button {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-button,
-input,
-select {
-  color: var(--text);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -587,7 +583,7 @@ input {
 .docs-content .page-intro h1 {
   font-size: 3.4rem;
 }
-.docs-content section {
+.docs-content > section {
   padding-top: 40px;
   border-top: 1px solid var(--border);
   margin-top: 50px;

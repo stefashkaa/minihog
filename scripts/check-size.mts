@@ -30,7 +30,7 @@ const fixtures = {
   }
 };
 
-async function bundle(contents: string) {
+function bundle(contents: string) {
   return build({
     stdin: { contents, resolveDir: new URL('../packages/core/', import.meta.url).pathname },
     bundle: true,
@@ -50,9 +50,11 @@ const contributingInputs = (result: Awaited<ReturnType<typeof bundle>>) =>
   Object.entries(Object.values(result.metafile.outputs)[0]!.inputs)
     .filter(([path, input]) => path !== '<stdin>' && input.bytesInOutput > 0)
     .map(([path]) => path)
-    .sort();
-for (const [name, fixture] of Object.entries(fixtures)) {
-  const result = await bundle(fixture.source);
+    .sort((left, right) => left.localeCompare(right));
+const bundles = await Promise.all(
+  Object.entries(fixtures).map(async ([name, fixture]) => ({ name, fixture, result: await bundle(fixture.source) }))
+);
+for (const { name, fixture, result } of bundles) {
   const code = result.outputFiles[0]!.contents;
   if (name === 'core') coreInputs = contributingInputs(result);
   const gzip = gzipSync(code).length;
@@ -69,9 +71,10 @@ for (const [name, fixture] of Object.entries(fixtures)) {
 const metadata = JSON.parse(await readFile(new URL('../packages/core/package.json', import.meta.url), 'utf8'));
 assert.equal(metadata.sideEffects, false);
 const extensions = Object.keys(metadata.exports).filter((path) => path.startsWith('./') && path !== './package.json');
-const unused = await bundle(
-  `${fixtures.core.source}\n${extensions.map((entry, index) => `import * as unused${index} from '@minihog/core/${entry.slice(2)}';`).join('\n')}`
+const unusedImports = extensions.map(
+  (entry, index) => `import * as unused${index} from '@minihog/core/${entry.slice(2)}';`
 );
+const unused = await bundle([fixtures.core.source, ...unusedImports].join('\n'));
 assert.deepEqual(
   contributingInputs(unused),
   coreInputs,

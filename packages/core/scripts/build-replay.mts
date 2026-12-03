@@ -66,7 +66,7 @@ await build({
     {
       name: 'modern-rrweb',
       setup(builder) {
-        builder.onLoad({ filter: /[/\\]@rrweb[/\\]record[/\\]dist[/\\]record\.js$/ }, async () => ({
+        builder.onLoad({ filter: /[/\\]@rrweb[/\\]record[/\\]dist[/\\]record\.js$/ }, () => ({
           contents: modernSource,
           loader: 'js'
         }));

@@ -75,8 +75,8 @@ test('packed module preserves delayed startup, SPA events, masked replay and dia
   await expect(page).toHaveURL(/\/about$/);
   await page.getByRole('button', { name: 'Record action' }).click();
   await expect.poll(() => snapshots(events).length).toBeGreaterThan(0);
-  // Allow the unresponsive-click timer to run before the extension is stopped.
-  await page.waitForTimeout(2900);
+  // Wait for the buffered heatmap to reach the intercepted transport before stopping capture.
+  await expect.poll(() => events.some((event) => event.event === '$$heatmap'), { timeout: 10000 }).toBe(true);
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('stopped');
   expect(events.filter((event) => event.event === '$pageview')).toHaveLength(2);
@@ -148,8 +148,28 @@ for (const patchedProperty of ['shadowRoot', 'querySelector', 'querySelectorAll'
   });
 }
 
+test('flush completion counts only initialized clients', async ({ page }) => {
+  await intercept(page);
+  await open(page);
+  const main = page.locator('main');
+  const flush = page.getByRole('button', { name: 'Flush', exact: true });
+  await flush.click();
+  await expect(main).toHaveAttribute('data-flush-count', '0');
+
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('running');
+  await flush.click();
+  await expect(main).toHaveAttribute('data-flush-count', '1');
+
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('stopped');
+  await flush.click();
+  await expect(main).toHaveAttribute('data-flush-count', '1');
+});
+
 test('consent stops requests and opt-in restarts capture', async ({ page }) => {
   const { events, requests } = await intercept(page);
+  await page.clock.install();
   await open(page);
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('running');
@@ -158,7 +178,9 @@ test('consent stops requests and opt-in restarts capture', async ({ page }) => {
   const count = requests.length;
   await page.getByRole('button', { name: 'Record action' }).click();
   await page.getByRole('button', { name: 'Flush', exact: true }).click();
-  await page.waitForTimeout(1100);
+  await expect(page.locator('main')).toHaveAttribute('data-flush-count', '1');
+  // Exercise pending replay, heatmap, and transport timers without a wall-clock sleep.
+  await page.clock.runFor(10000);
   expect(requests).toHaveLength(count);
   await page.getByRole('button', { name: 'Opt in' }).click();
   await expect.poll(() => snapshots(events).length).toBeGreaterThan(0);

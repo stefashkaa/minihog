@@ -28,9 +28,9 @@ onBeforeUnmount(() => clearTimeout(timer));
         {{ copied ? 'Copied' : 'Copy' }}
       </button>
     </div>
-    <pre tabindex="0"><code>{{ code }}</code></pre>
-    <span class="sr-only" role="status">{{
+    <pre><code>{{ code }}</code></pre>
+    <output class="sr-only">{{
       copied ? 'Code copied to clipboard.' : failed ? 'Clipboard unavailable. Select the code to copy it.' : ''
-    }}</span>
+    }}</output>
   </div>
 </template>

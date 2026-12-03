@@ -24,7 +24,9 @@ async function close() {
   closing = true;
   for (const child of children) child.kill('SIGTERM');
   await Promise.all(
-    children.map((child) => (child.exitCode !== null ? undefined : new Promise((done) => child.once('exit', done))))
+    children
+      .filter((child) => child.exitCode === null && child.signalCode === null)
+      .map((child) => new Promise((done) => child.once('exit', done)))
   );
   await rm(temporary, { recursive: true, force: true });
 }

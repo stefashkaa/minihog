@@ -2,6 +2,7 @@ import { browserStorage, contexts, legacyState, object, read, uuid, validSession
 import type { State } from './internal/state.js';
 import { createTransport } from './internal/transport.js';
 import type { SerializedProperty } from './internal/transport.js';
+import { trimTrailingSlashes } from './internal/url.js';
 import { VERSION } from './internal/version.js';
 import type { CaptureEvent, CaptureOptions, Cleanup, MiniHog, MiniHogOptions, Properties } from './types.js';
 
@@ -28,7 +29,7 @@ function initialSession(value: unknown, fallback: unknown): State['session'] | u
 /** No global singleton, DOM instrumentation, remote scripts, or requests at import time. */
 export function createMiniHog(token: string, options: MiniHogOptions = {}): MiniHog {
   if (!token.trim()) throw new Error('MiniHog requires a public PostHog project token.');
-  const apiHost = (options.apiHost ?? 'https://us.i.posthog.com').replace(/(?<!\/)\/+$/, '');
+  const apiHost = trimTrailingSlashes(options.apiHost ?? 'https://us.i.posthog.com');
   const storage = options.persistence === 'memory' ? undefined : (options.storage ?? browserStorage());
   const key = options.persistenceKey ?? `minihog_${token}`;
   const consentKey = `${key}_consent`;

@@ -1,4 +1,5 @@
 import { context } from './internal/state.js';
+import { trimTrailingSlashes } from './internal/url.js';
 import type { MiniHog } from './types.js';
 
 export interface ReplayRemoteConfig {
@@ -27,9 +28,9 @@ export interface RemoteConfig {
 export async function getRemoteConfig(client: MiniHog, assetsHost?: string): Promise<RemoteConfig | undefined> {
   if (client.hasOptedOut()) return;
   const current = context(client);
-  const host = (
+  const host = trimTrailingSlashes(
     assetsHost ?? client.apiHost.replace(/^https:\/\/(us|eu)\.i\.posthog\.com$/, 'https://$1-assets.i.posthog.com')
-  ).replace(/(?<!\/)\/+$/, '');
+  );
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), current.options.requestTimeoutMs ?? 10000);
   const unsubscribe = client.onConsentChange((enabled) => {

@@ -60,8 +60,12 @@ test('capture produces the public batch envelope and snapshots mutable propertie
 
 test('API hosts remove only trailing slash runs', (t) => {
   for (const [apiHost, expected] of [
+    ['', ''],
     ['/api/_ph////', '/api/_ph'],
     ['////', ''],
+    ['/api/\n', '/api/\n'],
+    ['https://example.test/é/😀///', 'https://example.test/é/😀'],
+    ['/api/' + '/'.repeat(20000), '/api'],
     [`/api/${'/'.repeat(10000)}keep`, `/api/${'/'.repeat(10000)}keep`]
   ]) {
     const { client } = fixture(t, { apiHost });

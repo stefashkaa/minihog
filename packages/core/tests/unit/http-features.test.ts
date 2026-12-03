@@ -70,7 +70,11 @@ test.each([
   ['https://eu.i.posthog.com', undefined, 'https://eu-assets.i.posthog.com'],
   ['/api/_ph', undefined, '/api/_ph'],
   ['https://analytics.example', undefined, 'https://analytics.example'],
-  ['https://analytics.example', 'https://assets.example/', 'https://assets.example']
+  ['https://analytics.example', 'https://assets.example/', 'https://assets.example'],
+  ['/api/_ph', '', ''],
+  ['/api/_ph', '////', ''],
+  ['/api/_ph', '/assets/\n', '/assets/\n'],
+  ['/api/_ph', '/assets/é/😀///', '/assets/é/😀']
 ])('remote config resolves the correct asset host for %s', async (apiHost, assetsHost, expected) => {
   const fetch = vi.fn().mockResolvedValue(Response.json({ surveys: false }));
   const { client } = fixture({ apiHost, fetch });

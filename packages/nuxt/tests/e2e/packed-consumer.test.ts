@@ -148,6 +148,25 @@ for (const patchedProperty of ['shadowRoot', 'querySelector', 'querySelectorAll'
   });
 }
 
+test('flush completion counts only initialized clients', async ({ page }) => {
+  await intercept(page);
+  await open(page);
+  const main = page.locator('main');
+  const flush = page.getByRole('button', { name: 'Flush', exact: true });
+  await flush.click();
+  await expect(main).toHaveAttribute('data-flush-count', '0');
+
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('running');
+  await flush.click();
+  await expect(main).toHaveAttribute('data-flush-count', '1');
+
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('stopped');
+  await flush.click();
+  await expect(main).toHaveAttribute('data-flush-count', '1');
+});
+
 test('consent stops requests and opt-in restarts capture', async ({ page }) => {
   const { events, requests } = await intercept(page);
   await page.clock.install();

@@ -17,7 +17,9 @@ async function stop() {
   status.value = 'stopped';
 }
 async function flush() {
-  await analytics.getClient()?.flush();
+  const client = analytics.getClient();
+  if (!client) return;
+  await client.flush();
   flushCount.value++;
 }
 function consent(enabled: boolean) {

@@ -121,8 +121,8 @@
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {
-    "@rrweb/record": "^2.2.2",
-    "@rrweb/rrweb-plugin-console-record": "^2.2.2",
+    "@rrweb/record": "^2.4.0",
+    "@rrweb/rrweb-plugin-console-record": "^2.4.0",
     "web-vitals": "^6.2.3"
   }
 }

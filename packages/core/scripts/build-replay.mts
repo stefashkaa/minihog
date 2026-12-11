@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 // rrweb repairs Array.from on pages that replace the native method with a broken
 // shim. MiniHog targets modern browsers with native built-ins. Keep the recorder,
 // remove that global mutation, and fail closed when the audited upstream changes.
-const expectedHash = '2421f11e7da76d7bfaa81d21c1ffc58280d9c7f59188223185662010c810bfe4';
+const expectedHash = '7e2772c4b3f2cbbda0127abee6ce83a8720a243f1cd5963b889395a3709c0c1e';
 const sourcePath = fileURLToPath(import.meta.resolve('@rrweb/record'));
 const upstream = await readFile(sourcePath, 'utf8');
 if (createHash('sha256').update(upstream).digest('hex') !== expectedHash) {
@@ -61,7 +61,7 @@ await build({
   sourcemap: true,
   // The core and replay must share the same client context, not bundled copies.
   external: ['./internal/state.js'],
-  banner: { js: '/*! Includes rrweb 2.2.2, Copyright (c) 2018 rrweb contributors. MIT: see LICENSE-RRWEB. */' },
+  banner: { js: '/*! Includes rrweb 2.4.0, Copyright (c) 2018 rrweb contributors. MIT: see LICENSE-RRWEB. */' },
   plugins: [
     {
       name: 'modern-rrweb',

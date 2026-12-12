@@ -2,7 +2,6 @@
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 const target = useTemplateRef<HTMLElement>('target');
-const paused = ref(false);
 const motionAllowed = ref(false);
 let preference: MediaQueryList | undefined;
 function updateMotion() {
@@ -17,13 +16,13 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
 </script>
 
 <template>
-  <section ref="target" class="hero" :class="{ paused }">
+  <section ref="target" class="hero">
     <div class="scene" aria-hidden="true">
       <div class="painting">
         <img alt="" src="/images/watchtower.webp" width="1672" height="941" fetchpriority="high" />
         <FrameworkRange />
-        <LazyHeroEye v-if="target && motionAllowed" :target="target" :paused="paused" />
-        <div class="embers">
+        <LazyHeroEye v-if="target && motionAllowed" :target="target" />
+        <div v-if="motionAllowed" class="embers">
           <i
             v-for="n in 32"
             :key="n"
@@ -35,16 +34,6 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
     <div class="container hero-content">
       <slot />
     </div>
-    <button
-      v-if="motionAllowed"
-      type="button"
-      class="motion"
-      :aria-label="paused ? 'Play animation' : 'Pause animation'"
-      :title="paused ? 'Play animation' : 'Pause animation'"
-      @click="paused = !paused"
-    >
-      <SiteIcon :name="paused ? 'play' : 'pause'" width="17" height="17" />
-    </button>
     <div v-if="$slots.foot" class="hero-foot"><slot name="foot" /></div>
   </section>
 </template>
@@ -110,9 +99,6 @@ img {
   animation-duration: 13s;
   height: 2px;
 }
-.paused i {
-  animation-play-state: paused;
-}
 @keyframes float {
   0% {
     transform: translate(0, 0) rotate(25deg);
@@ -133,24 +119,6 @@ img {
   align-items: center;
   padding-block: clamp(44px, 6svh, 96px);
 }
-.motion {
-  position: absolute;
-  right: max(var(--gutter), 50% - 640px);
-  bottom: calc(clamp(102px, 14.5svh, 152px) + 28px);
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  background: #14100c99;
-  color: #eddac1;
-  border-radius: 50%;
-  border: 1px solid #efbf8055;
-}
-.motion:hover {
-  color: var(--gold);
-  border-color: currentColor;
-}
 @media (max-height: 710px) {
   .hero-content {
     padding-block: 22px;
@@ -160,10 +128,6 @@ img {
   .hero-content {
     padding-block: 12px;
     min-height: calc(100svh - var(--header-height));
-  }
-  .motion {
-    bottom: auto;
-    top: calc(100svh - 54px);
   }
   .painting {
     top: 40svh;
@@ -186,10 +150,6 @@ img {
   }
   .scene::after {
     background: linear-gradient(to top, #0a0807 8%, #0a0807a6 23%, transparent 45%, transparent 77%, #0a08078a 100%);
-  }
-  .motion {
-    bottom: auto;
-    top: calc(var(--scene-height) - 56px);
   }
   .hero-content {
     min-height: 100svh;

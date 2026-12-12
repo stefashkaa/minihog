@@ -56,24 +56,40 @@ nav .router-link-active,
 .github:hover {
   color: var(--gold);
 }
-nav .router-link-active::before,
-nav .router-link-active::after {
+nav a::before,
+nav a::after {
   content: '';
   position: absolute;
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    transform 320ms cubic-bezier(0.22, 0.8, 0.22, 1);
+}
+nav a::before {
   bottom: -1px;
   height: 1px;
   left: -10%;
   right: -10%;
+  transform: scaleX(0);
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
-nav .router-link-active::after {
+nav a::after {
   width: 7px;
   height: 7px;
   bottom: -4px;
   left: 50%;
-  transform: translateX(-50%) rotate(45deg);
+  transform: translateX(-50%) rotate(45deg) scale(0);
   box-shadow: 0 0 10px #ffa13477;
   background: var(--gold);
+}
+nav .router-link-active::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+nav .router-link-active::after {
+  opacity: 1;
+  transform: translateX(-50%) rotate(45deg) scale(1);
+  transition-delay: 60ms;
 }
 .github {
   justify-self: end;

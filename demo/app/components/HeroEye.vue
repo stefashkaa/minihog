@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Mesh, Program, Renderer, Triangle } from 'ogl';
-import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 
-const props = defineProps<{ target: HTMLElement; paused: boolean }>();
+const props = defineProps<{ target: HTMLElement }>();
 const holder = useTemplateRef<HTMLElement>('holder');
 const vertex = `
 attribute vec2 uv;
@@ -90,7 +90,7 @@ onMounted(() => {
   let x = 0;
   let y = 0;
   const follow = (event: PointerEvent) => {
-    if (!visible || props.paused) return;
+    if (!visible) return;
     const rect = target.getBoundingClientRect();
     if (event.clientY > rect.bottom || event.clientY < rect.top) return center();
     const eye = container.getBoundingClientRect();
@@ -120,7 +120,7 @@ onMounted(() => {
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden && !props.paused) frame = requestAnimationFrame(draw);
+    if (visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
@@ -130,9 +130,7 @@ onMounted(() => {
   window.addEventListener('pointermove', follow, { passive: true });
   document.documentElement.addEventListener('pointerleave', center);
   document.addEventListener('visibilitychange', sync);
-  const stopWatching = watch(() => props.paused, sync);
   cleanup = () => {
-    stopWatching();
     observer.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener('pointermove', follow);

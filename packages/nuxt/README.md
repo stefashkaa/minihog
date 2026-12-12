@@ -12,7 +12,7 @@ Nuxt 4 integration for `@minihog/core`. It installs a typed controller, a `useMi
 ## Install
 
 ```sh
-pnpm add @minihog/nuxt
+npm install @minihog/nuxt
 ```
 
 ```ts

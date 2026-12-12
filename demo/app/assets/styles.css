@@ -37,6 +37,19 @@ button,
 select {
   cursor: pointer;
 }
+select {
+  --chevron-offset: 0.7rem;
+  appearance: none;
+  background: url('/chevron.svg') right var(--chevron-offset) center / 14px no-repeat;
+  transition:
+    background-position 180ms,
+    border-color 180ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  select:enabled:is(:hover, :focus-visible) {
+    background-position: right var(--chevron-offset) top calc(50% + 2px);
+  }
+}
 button:disabled,
 select:disabled {
   cursor: not-allowed;
@@ -164,6 +177,22 @@ a.button.secondary:hover {
 .text-link:hover {
   text-decoration: underline;
   color: #ffdda3;
+}
+.text-link svg {
+  vertical-align: -0.18em;
+}
+/* Keep the tallest alternative in the layout at every line length. */
+.panel-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.panel-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.panel-stack > [inert] {
+  visibility: hidden;
 }
 .segmented {
   display: inline-flex;

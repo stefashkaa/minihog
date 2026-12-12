@@ -31,7 +31,7 @@ See the [comparison with posthog-js](COMPARISON.md) for measured bundle sizes, s
 ## Browser
 
 ```sh
-pnpm add @minihog/core
+npm install @minihog/core
 ```
 
 ```ts
@@ -51,7 +51,7 @@ See the [core guide](packages/core/README.md) for client options, identity, cons
 ## Nuxt
 
 ```sh
-pnpm add @minihog/nuxt
+npm install @minihog/nuxt
 ```
 
 ```ts

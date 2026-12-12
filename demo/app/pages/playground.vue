@@ -29,31 +29,30 @@ const sessionId = ref('');
 const queued = ref(0);
 const delivered = ref(0);
 const variant = ref('control');
-const result = ref('');
+const result = ref<{ variant?: string; payload?: string }>();
 
-const snippet = computed(() => {
-  if (example.value === 'consent')
-    return `import { identify } from '@minihog/core/identity';
+const snippets = computed(() => ({
+  consent: `import { identify } from '@minihog/core/identity';
 
 identify(analytics, 'frodo', { role: 'ring-bearer' });
 analytics.reset(); // On logout
 
 analytics.optOut(); // Clears the queue
-analytics.optIn();`;
-
-  if (example.value === 'flags')
-    return `import { createFeatureFlags } from '@minihog/core/flags';
+analytics.optIn();`,
+  flags: `import { createFeatureFlags } from '@minihog/core/flags';
 
 const flags = createFeatureFlags(analytics);
 await flags.reload();
 const route = flags.getFeatureFlag('mountain_pass');
-const payload = flags.getFeatureFlagPayload('mountain_pass');`;
-
-  return `analytics.capture(${JSON.stringify(eventName.value.trim())}, {
+const payload = flags.getFeatureFlagPayload('mountain_pass');`,
+  capture: `analytics.capture(${JSON.stringify(eventName.value.trim())}, {
   location: ${JSON.stringify(location.value.trim())},
   source: 'playground'
-});`;
 });
+
+// Send the pending batch now.
+await analytics.flush();`
+}));
 
 function refresh() {
   distinctId.value = client?.getDistinctId() ?? '';
@@ -107,7 +106,7 @@ function changeIdentity() {
   if (identified.value) client.reset();
   else identify(client, 'frodo', { role: 'ring-bearer' });
   identified.value = !identified.value;
-  result.value = '';
+  result.value = undefined;
   refresh();
 }
 
@@ -116,7 +115,7 @@ function toggleConsent() {
   if (consent.value) {
     client.optOut();
     queued.value = 0;
-    result.value = '';
+    result.value = undefined;
   } else client.optIn();
   consent.value = !client.hasOptedOut();
 }
@@ -125,11 +124,10 @@ async function evaluate() {
   if (!client) return;
   flags ??= createFeatureFlags(client);
   await flags.reload();
-  result.value = JSON.stringify(
-    { variant: flags.getFeatureFlag('mountain_pass'), payload: flags.getFeatureFlagPayload('mountain_pass') },
-    null,
-    2
-  );
+  result.value = {
+    variant: JSON.stringify(flags.getFeatureFlag('mountain_pass')),
+    payload: JSON.stringify(flags.getFeatureFlagPayload('mountain_pass'))
+  };
 }
 </script>
 
@@ -152,58 +150,70 @@ async function evaluate() {
           </button>
         </div>
         <div class="settings">
-          <form v-if="example === 'capture'" @submit.prevent="capture">
-            <label for="event-name">Event name</label>
-            <input id="event-name" v-model="eventName" placeholder="ring_found" maxlength="100" required />
-            <label for="location">Location property</label>
-            <input id="location" v-model="location" placeholder="The Shire" maxlength="100" />
-            <div class="actions">
-              <button class="button primary" :disabled="!ready || !consent || !eventName.trim()">Capture event</button>
-              <button class="button secondary" type="button" :disabled="!queued" @click="client?.flush()">
-                Flush queue
-              </button>
+          <div class="panel-stack">
+            <form :inert="example !== 'capture'" @submit.prevent="capture">
+              <label for="event-name">Event name</label>
+              <input id="event-name" v-model="eventName" placeholder="ring_found" maxlength="100" required />
+              <label for="location">Location property</label>
+              <input id="location" v-model="location" placeholder="The Shire" maxlength="100" />
+              <div class="actions">
+                <button class="button primary" :disabled="!ready || !consent || !eventName.trim()">
+                  Capture event
+                </button>
+                <button class="button secondary" type="button" :disabled="!queued" @click="client?.flush()">
+                  Flush queue
+                </button>
+              </div>
+            </form>
+            <div :inert="example !== 'consent'">
+              <p>
+                Identify the ring-bearer to link his anonymous ID to a profile. Reset his identity to start a new
+                session.
+              </p>
+              <dl>
+                <dt>Distinct ID</dt>
+                <dd>{{ distinctId }}</dd>
+                <dt>Session ID</dt>
+                <dd>{{ sessionId }}</dd>
+              </dl>
+              <div class="actions">
+                <button class="button primary" :disabled="!ready || !consent" @click="changeIdentity">
+                  {{ identified ? 'Reset identity' : 'Identify Frodo' }}
+                </button>
+                <button class="button secondary" :disabled="!ready" @click="toggleConsent">
+                  {{ consent ? 'Opt out' : 'Opt in' }}
+                </button>
+              </div>
             </div>
-          </form>
-          <template v-else-if="example === 'consent'">
-            <p>
-              Identify the ring-bearer to link his anonymous ID to a profile. Reset his identity to start a new session.
-            </p>
-            <dl>
-              <dt>Distinct ID</dt>
-              <dd>{{ distinctId }}</dd>
-              <dt>Session ID</dt>
-              <dd>{{ sessionId }}</dd>
-            </dl>
-            <div class="actions">
-              <button class="button primary" :disabled="!ready || !consent" @click="changeIdentity">
-                {{ identified ? 'Reset identity' : 'Identify Frodo' }}
-              </button>
-              <button class="button secondary" :disabled="!ready" @click="toggleConsent">
-                {{ consent ? 'Opt out' : 'Opt in' }}
-              </button>
+            <div :inert="example !== 'flags'">
+              <p>
+                Choose a route for the <code>mountain_pass</code> flag. Evaluate it twice and look for a single
+                <code>$feature_flag_called</code> event.
+              </p>
+              <label for="variant">Mock server response</label>
+              <div class="actions">
+                <select id="variant" v-model="variant" @change="result = undefined">
+                  <option value="control">Control · Caradhras</option>
+                  <option value="test">Test · Moria</option>
+                </select>
+                <button class="button primary" :disabled="!ready || !consent" @click="evaluate">Evaluate flag</button>
+              </div>
+              <dl class="result" aria-live="polite">
+                <dt>Variant</dt>
+                <dd>{{ result?.variant ?? '—' }}</dd>
+                <dt>Payload</dt>
+                <dd>{{ result?.payload ?? '—' }}</dd>
+              </dl>
             </div>
-          </template>
-          <template v-else>
-            <p>
-              Choose a route for the <code>mountain_pass</code> flag. Evaluate it twice and look for a single
-              <code>$feature_flag_called</code> event.
-            </p>
-            <label for="variant">Mock server response</label>
-            <div class="actions">
-              <select id="variant" v-model="variant" @change="result = ''">
-                <option value="control">Control · Caradhras</option>
-                <option value="test">Test · Moria</option>
-              </select>
-              <button class="button primary" :disabled="!ready || !consent" @click="evaluate">Evaluate flag</button>
-            </div>
-            <pre v-if="result" class="result" aria-live="polite">{{ result }}</pre>
-          </template>
+          </div>
           <div class="status">
             <output>
               <template v-if="consent">{{ queued }} queued · {{ delivered }} delivered locally</template>
               <template v-else>Opted out. Queue cleared, capture paused.</template>
             </output>
-            <button v-if="!consent && example !== 'consent'" class="text-link" @click="toggleConsent">Opt in</button>
+            <button v-if="!consent" :inert="example === 'consent'" class="text-link" @click="toggleConsent">
+              Opt in
+            </button>
           </div>
         </div>
       </section>
@@ -263,12 +273,19 @@ async function evaluate() {
         </template>
       </section>
 
-      <div class="source">
-        <CodeBlock :code="snippet" :label="`${example}.ts`" />
-        <NuxtLink class="text-link" :to="`/docs#${example}`">
-          {{ examples.find((item) => item.id === example)?.label }} guide <span aria-hidden="true">→</span>
-        </NuxtLink>
+      <div class="source panel-stack">
+        <CodeBlock
+          v-for="item in examples"
+          :key="item.id"
+          :inert="example !== item.id"
+          :code="snippets[item.id]"
+          :label="`${item.id}.ts`"
+        />
       </div>
+      <NuxtLink class="text-link" :to="`/docs#${example}`">
+        {{ examples.find((item) => item.id === example)?.label }} guide
+        <SiteIcon name="arrow" width="16" height="16" />
+      </NuxtLink>
     </div>
   </main>
 </template>
@@ -325,6 +342,16 @@ async function evaluate() {
   padding: clamp(1.1rem, 2.6vw, 2rem);
 }
 
+.settings .panel-stack > * {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings input + label,
+.settings .actions:last-child {
+  margin-top: auto;
+}
+
 .playground p,
 .status {
   color: var(--muted);
@@ -352,12 +379,16 @@ select {
   min-width: 0;
   min-height: 2.9rem;
   padding: 0.6rem 0.85rem;
-  background: var(--bg);
+  background-color: var(--bg);
   border: 1px solid var(--line);
   border-radius: 3px;
   font: 0.97rem var(--mono);
   color: var(--text);
   color-scheme: dark;
+}
+
+select {
+  padding-right: 2.2rem;
 }
 
 input {
@@ -401,16 +432,29 @@ select:focus {
   padding: 0;
 }
 
-dd,
-.result {
+.status button[inert] {
+  visibility: hidden;
+}
+
+dd {
+  min-height: 1lh;
   margin: 0 0 1rem;
   font: 0.86rem/1.5 var(--mono);
   color: var(--gold);
   overflow-wrap: anywhere;
 }
 
-.result {
+.settings .result {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
   margin: 1.25rem 0 0;
+}
+
+dd:last-child,
+.result dt,
+.result dd {
+  margin: 0;
 }
 
 .stream {
@@ -489,15 +533,20 @@ dd,
   border-radius: 0 0 6px 6px;
 }
 
-.stream :deep(pre) {
-  max-height: 34rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.playground > .text-link {
+  justify-self: start;
 }
 
-.source .text-link {
-  display: inline-block;
-  margin-top: 1.25rem;
+@media (min-width: 851px) {
+  .stream :deep(.code-block) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stream :deep(pre) {
+    flex: 1;
+    contain: size;
+  }
 }
 
 @media (max-width: 850px) {
@@ -508,6 +557,10 @@ dd,
 
   .stream {
     grid-area: auto;
+  }
+
+  .stream :deep(pre) {
+    max-height: 34rem;
   }
 
   .empty svg {

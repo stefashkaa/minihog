@@ -13,6 +13,16 @@
   letter-spacing: 0.015em;
   width: fit-content;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark:is(:hover, :focus-visible) img {
+    animation: blink 360ms ease-in-out;
+  }
+  @keyframes blink {
+    42% {
+      transform: scaleY(0.12);
+    }
+  }
+}
 @media (max-width: 760px) {
   .wordmark {
     font-size: 1.23rem;

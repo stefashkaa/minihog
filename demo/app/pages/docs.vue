@@ -9,7 +9,6 @@ const router = useRouter();
 const platform = computed(() => (route.query.package === 'nuxt' ? 'nuxt' : 'core'));
 const region = ref('eu');
 const host = computed(() => `https://${region.value}.i.posthog.com`);
-const install = computed(() => `pnpm add @minihog/${platform.value}`);
 
 function choosePackage(name: 'core' | 'nuxt') {
   void router.replace({ query: { ...route.query, package: name }, hash: route.hash ? '#installation' : '' });
@@ -197,7 +196,9 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
             {{ label }}
           </a>
         </nav>
-        <NuxtLink class="text-link" to="/playground">Open playground <span aria-hidden="true">→</span></NuxtLink>
+        <NuxtLink class="text-link" to="/playground"
+          >Open playground <SiteIcon name="arrow" width="16" height="16"
+        /></NuxtLink>
         <select aria-label="Jump to section" :value="active" @change="jumpToSection">
           <option v-for="[id, label] in navigation" :key="id" :value="id">{{ label }}</option>
         </select>
@@ -215,7 +216,7 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
               <option value="us">US Cloud</option>
             </select>
           </div>
-          <CodeBlock :code="install" label="Terminal" />
+          <InstallCommand :platform="platform" />
           <p v-if="platform === 'core'">
             Replace <code>phc_your_public_token</code> with your public PostHog project token. Choose the region that
             hosts your project. If you omit <code>apiHost</code>, MiniHog uses US Cloud.
@@ -258,8 +259,8 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
             for queue limits and retries.
           </p>
           <NuxtLink class="text-link" to="/playground"
-            >Inspect an event in the playground <span aria-hidden="true">→</span></NuxtLink
-          >
+            >Inspect an event in the playground <SiteIcon name="arrow" width="16" height="16"
+          /></NuxtLink>
         </section>
         <section id="consent">
           <h2><a href="#consent">Consent &amp; identity</a></h2>
@@ -379,8 +380,8 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
             before you migrate, especially if you rely on replay controls or automatic survey rendering.
           </p>
           <a class="text-link" href="https://github.com/stefashkaa/minihog/tree/main/packages/core"
-            >Complete core reference <span aria-hidden="true">↗</span></a
-          >
+            >Complete core reference <SiteIcon name="external" width="15" height="15"
+          /></a>
         </section>
       </article>
     </div>
@@ -436,6 +437,10 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
   background: var(--bg);
   border: 1px solid var(--line);
   transform: translate(-50%, -50%) rotate(45deg);
+  transition:
+    transform 220ms,
+    border-color 220ms,
+    background-color 220ms;
 }
 
 .docs-sidebar nav a[aria-current],
@@ -523,10 +528,10 @@ h2 a:hover {
 select {
   min-width: 0;
   font-size: 0.9rem;
-  background: var(--surface);
+  background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: 4px;
-  padding: 0.55rem 0.7rem;
+  padding: 0.55rem 2rem 0.55rem 0.7rem;
 }
 
 select:hover {
@@ -571,6 +576,9 @@ select:hover {
 
 .entry svg {
   color: var(--gold);
+  transition:
+    transform 240ms,
+    scale 180ms;
 }
 
 .entry summary:hover,
@@ -584,6 +592,17 @@ select:hover {
 
 .entry[open] summary svg {
   transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-sidebar nav a:is(:hover, :focus-visible)::before {
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.4);
+    border-color: var(--gold);
+  }
+
+  .entry summary:is(:hover, :focus-visible) svg {
+    scale: 1.2;
+  }
 }
 
 @media (max-width: 860px) {

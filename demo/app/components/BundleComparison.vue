@@ -45,7 +45,7 @@ const result = computed(() => workloads[workload.value]);
         class="text-link"
         href="https://github.com/stefashkaa/minihog/blob/9d3545c0ea556a3f6a8eac8e327fd8f22ec50a9c/COMPARISON.md"
       >
-        Reproduce the benchmark <span aria-hidden="true">↗</span>
+        Reproduce the benchmark <SiteIcon name="external" width="15" height="15" />
       </a>
     </div>
     <figure class="chart">
@@ -107,8 +107,8 @@ figcaption {
   font-size: 0.875rem;
 }
 select {
-  padding: 0.55rem 0.7rem;
-  background: var(--bg);
+  padding: 0.55rem 2rem 0.55rem 0.7rem;
+  background-color: var(--bg);
   border: 1px solid var(--line);
   border-radius: 4px;
   cursor: pointer;

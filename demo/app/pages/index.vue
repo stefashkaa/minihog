@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 
 const target = ref<'core' | 'nuxt'>('core');
-const install = computed(() => `pnpm add @minihog/${target.value}`);
 const guide = computed(() => (target.value === 'nuxt' ? '/docs?package=nuxt' : '/docs'));
 const capture = `import { createMiniHog } from '@minihog/core';
 
@@ -34,17 +33,7 @@ const nuxt = `export default defineNuxtConfig({
           /></NuxtLink>
           <NuxtLink class="button secondary" to="/playground"><SiteIcon name="terminal" />Playground</NuxtLink>
         </div>
-        <div class="install">
-          <div class="package">
-            <select v-model="target" aria-label="Package to install">
-              <option value="core">TypeScript</option>
-              <option value="nuxt">Nuxt</option>
-            </select>
-            <SiteIcon name="down" width="15" height="15" />
-          </div>
-          <code>{{ install }}</code>
-          <CopyButton :code="install" label="install command" compact />
-        </div>
+        <InstallCommand v-model:platform="target" show-package />
       </div>
       <template #foot><HeroFacts /></template>
     </WatchtowerHero>
@@ -58,18 +47,24 @@ const nuxt = `export default defineNuxtConfig({
             <button :aria-pressed="target === 'core'" @click="target = 'core'">TypeScript</button>
             <button :aria-pressed="target === 'nuxt'" @click="target = 'nuxt'">Nuxt</button>
           </div>
-          <p v-if="target === 'core'">
-            When Frodo inherits the Ring, pass his location to <code>capture()</code> as an event property. This example
-            uses your public project token and sends events to PostHog US Cloud.
-          </p>
-          <p v-else>
-            Set <code>NUXT_PUBLIC_MINIHOG_KEY</code> to your project token. Call
-            <code>await useMiniHog().start()</code> when your app is ready. Until then, even the Eye sees nothing.
-          </p>
-          <NuxtLink class="text-link" :to="guide">Read the setup guide <span aria-hidden="true">→</span></NuxtLink>
+          <div class="panel-stack">
+            <p :inert="target !== 'core'">
+              When Frodo inherits the Ring, pass his location to <code>capture()</code> as an event property. This
+              example uses your public project token and sends events to PostHog US Cloud.
+            </p>
+            <p :inert="target !== 'nuxt'">
+              Set <code>NUXT_PUBLIC_MINIHOG_KEY</code> to your project token. Call
+              <code>await useMiniHog().start()</code> when your app is ready. Until then, even the Eye sees nothing.
+            </p>
+          </div>
+          <NuxtLink class="text-link" :to="guide"
+            >Read the setup guide <SiteIcon name="arrow" width="16" height="16"
+          /></NuxtLink>
         </div>
-        <CodeBlock v-if="target === 'core'" :code="capture" label="analytics.ts" />
-        <CodeBlock v-else :code="nuxt" label="nuxt.config.ts" />
+        <div class="panel-stack">
+          <CodeBlock :inert="target !== 'core'" :code="capture" label="analytics.ts" />
+          <CodeBlock :inert="target !== 'nuxt'" :code="nuxt" label="nuxt.config.ts" />
+        </div>
       </section>
     </div>
     <section class="closing">
@@ -128,56 +123,6 @@ h1 span {
 .hero-actions,
 .install {
   width: min(100%, 410px);
-}
-.install {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 50px;
-  padding-right: 9px;
-  background: #110f0dda;
-  border: 1px solid #e6c08447;
-  border-radius: 5px;
-}
-.package {
-  position: relative;
-}
-.package::after {
-  content: '';
-  position: absolute;
-  inset: 25% 0 25% auto;
-  width: 1px;
-  background: var(--line);
-}
-select {
-  appearance: none;
-  padding: 0 32px 0 16px;
-  height: 46px;
-  color: var(--gold);
-  font-size: 0.84rem;
-  font-weight: 550;
-  background: transparent;
-  border: none;
-}
-select:hover {
-  color: var(--text);
-}
-option {
-  background: var(--bg);
-}
-.package svg {
-  position: absolute;
-  top: 50%;
-  right: 13px;
-  color: var(--gold);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.install code {
-  margin-right: auto;
-  white-space: nowrap;
-  color: #e2dcd1;
-  font-size: 0.88rem;
 }
 .chapters {
   --space: clamp(64px, 8vw, 125px);
@@ -294,7 +239,6 @@ option {
   .hero-actions,
   .install {
     width: min(100%, 370px);
-    gap: 10px;
   }
   .hero-actions a {
     padding: 8px 10px;
@@ -302,22 +246,8 @@ option {
     gap: 8px;
     min-height: 44px;
   }
-  .install {
-    min-height: 42px;
-    padding-right: 3px;
-  }
-  select {
-    height: 40px;
-    padding-inline: 10px 24px;
-  }
-  .package svg {
-    right: 6px;
-  }
-  .install code,
-  select {
-    font-size: clamp(0.68rem, 3.1vw, 0.81rem);
-  }
   .hero-actions {
+    gap: 10px;
     margin-bottom: 12px;
   }
 }
@@ -335,9 +265,6 @@ option {
   }
 }
 @media (max-width: 365px), (max-width: 740px) and (min-aspect-ratio: 6/5) {
-  .install {
-    gap: 5px;
-  }
   .hero-actions .primary svg:last-child {
     display: none;
   }
@@ -345,6 +272,7 @@ option {
 @media (max-height: 520px) and (min-aspect-ratio: 6/5) {
   .hero-copy {
     width: 52%;
+    min-width: min(18rem, 90vw);
   }
   .hero-copy .eyebrow {
     font-size: clamp(0.55rem, 1.15vw, 0.68rem);
@@ -366,17 +294,6 @@ option {
   .hero-actions a {
     font-size: 0.82rem;
     min-height: 39px;
-  }
-  .install {
-    gap: 5px;
-    min-height: 38px;
-  }
-  .install code,
-  select {
-    font-size: clamp(0.64rem, 1.55vw, 0.8rem);
-  }
-  select {
-    height: 36px;
   }
 }
 @media (max-height: 355px) {

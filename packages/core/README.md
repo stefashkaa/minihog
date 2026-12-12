@@ -12,7 +12,7 @@ A modular TypeScript client for PostHog's browser ingestion APIs. The event core
 ## Install and capture
 
 ```sh
-pnpm add @minihog/core
+npm install @minihog/core
 ```
 
 ```ts

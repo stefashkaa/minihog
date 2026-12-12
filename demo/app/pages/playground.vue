@@ -85,8 +85,12 @@ onMounted(() => {
           }
         });
       }
-      const { batch } = await request.json();
-      queued.value -= batch.length;
+      const body = await request.json().catch(() => null);
+      // Opting out aborts pending deliveries and clears the queue.
+      request.signal.throwIfAborted();
+      const batch = Array.isArray(body) ? body : body?.batch;
+      if (!Array.isArray(batch)) return Response.json({ status: 0 }, { status: 400 });
+      queued.value = Math.max(0, queued.value - batch.length);
       delivered.value += batch.length;
       return Response.json({ status: 1 });
     }

@@ -1,9 +1,9 @@
 <h1>
   <a href="https://minihog.desourcelabs.com/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/minihog-map.jpg">
-      <source media="(prefers-color-scheme: light)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/minihog-map-light.jpg">
-      <img alt="MiniHog · Modular PostHog analytics" src="https://github.com/stefashkaa/minihog/blob/main/docs/assets/minihog-map.jpg">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/stefashkaa/minihog/main/docs/assets/minihog-map.jpg">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/stefashkaa/minihog/main/docs/assets/minihog-map-light.jpg">
+      <img alt="MiniHog · Modular PostHog analytics" src="https://raw.githubusercontent.com/stefashkaa/minihog/main/docs/assets/minihog-map.jpg">
     </picture>
   </a>
 </h1>
@@ -31,9 +31,9 @@ I was using `posthog-js` as usual when Lighthouse flagged several issues: legacy
 MiniHog gives each feature its own ESM entry point so your bundler can remove unused features. Its builds target modern browsers without adding polyfills, and every executable module comes from your application build. You choose which features to enable and when collection starts. The Nuxt module adds a same-origin proxy and manual startup, so analytics can wait until critical UI is ready.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/lighthouse-comparison-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/lighthouse-comparison.png">
-  <img alt="Lighthouse flagged legacy and unused JavaScript in posthog-js. MiniHog passed both audits with replay and diagnostics enabled." src="https://github.com/stefashkaa/minihog/blob/main/docs/assets/lighthouse-comparison-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/stefashkaa/minihog/main/docs/assets/lighthouse-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/stefashkaa/minihog/main/docs/assets/lighthouse-comparison.png">
+  <img alt="Lighthouse flagged legacy and unused JavaScript in posthog-js. MiniHog passed both audits with replay and diagnostics enabled." src="https://raw.githubusercontent.com/stefashkaa/minihog/main/docs/assets/lighthouse-comparison-dark.png">
 </picture>
 
 > The Lighthouse excerpts show zero analytics-related legacy or unused JavaScript findings after switching to MiniHog. Session replay, console and network diagnostics, and web vitals stayed enabled.

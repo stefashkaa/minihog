@@ -75,8 +75,9 @@ onMounted(() => {
       return event;
     },
     // Both the flags endpoint and batch delivery stay in this tab.
-    async fetch(url, init) {
-      if (String(url).includes('/flags/')) {
+    async fetch(input, init) {
+      const request = new Request(input, init);
+      if (request.url.includes('/flags/')) {
         const route = variant.value === 'control' ? 'Caradhras' : 'Moria';
         return Response.json({
           flags: {
@@ -84,9 +85,9 @@ onMounted(() => {
           }
         });
       }
-      const count = JSON.parse(String(init?.body)).batch.length;
-      queued.value -= count;
-      delivered.value += count;
+      const { batch } = await request.json();
+      queued.value -= batch.length;
+      delivered.value += batch.length;
       return Response.json({ status: 1 });
     }
   });
@@ -142,16 +143,20 @@ async function evaluate() {
     </PageBanner>
     <div class="container playground">
       <section class="controls" aria-label="Try MiniHog">
-        <div class="examples" role="group" aria-label="Example">
-          <button
-            v-for="item in examples"
-            :key="item.id"
-            :aria-pressed="example === item.id"
-            @click="example = item.id"
-          >
-            {{ item.label }}
-          </button>
-        </div>
+        <fieldset>
+          <legend class="sr-only">Example</legend>
+          <div class="examples">
+            <button
+              v-for="item in examples"
+              :key="item.id"
+              type="button"
+              :aria-pressed="example === item.id"
+              @click="example = item.id"
+            >
+              {{ item.label }}
+            </button>
+          </div>
+        </fieldset>
         <div class="settings">
           <div class="panel-stack">
             <form :inert="example !== 'capture'" @submit.prevent="capture">
@@ -160,7 +165,7 @@ async function evaluate() {
               <label for="location">Location property</label>
               <input id="location" v-model="location" placeholder="The Shire" maxlength="100" />
               <div class="actions">
-                <button class="button primary" :disabled="!ready || !consent || !eventName.trim()">
+                <button type="submit" class="button primary" :disabled="!ready || !consent || !eventName.trim()">
                   Capture event
                 </button>
                 <button class="button secondary" type="button" :disabled="!queued" @click="client?.flush()">
@@ -180,10 +185,10 @@ async function evaluate() {
                 <dd>{{ sessionId }}</dd>
               </dl>
               <div class="actions">
-                <button class="button primary" :disabled="!ready || !consent" @click="changeIdentity">
+                <button type="button" class="button primary" :disabled="!ready || !consent" @click="changeIdentity">
                   {{ identified ? 'Reset identity' : 'Identify Frodo' }}
                 </button>
-                <button class="button secondary" :disabled="!ready" @click="toggleConsent">
+                <button type="button" class="button secondary" :disabled="!ready" @click="toggleConsent">
                   {{ consent ? 'Opt out' : 'Opt in' }}
                 </button>
               </div>
@@ -199,7 +204,9 @@ async function evaluate() {
                   <option value="control">Control · Caradhras</option>
                   <option value="test">Test · Moria</option>
                 </select>
-                <button class="button primary" :disabled="!ready || !consent" @click="evaluate">Evaluate flag</button>
+                <button type="button" class="button primary" :disabled="!ready || !consent" @click="evaluate">
+                  Evaluate flag
+                </button>
               </div>
               <dl class="result" aria-live="polite">
                 <dt>Variant</dt>
@@ -214,7 +221,13 @@ async function evaluate() {
               <template v-if="consent">{{ queued }} queued · {{ delivered }} delivered locally</template>
               <template v-else>Opted out. Queue cleared, capture paused.</template>
             </output>
-            <button v-if="!consent" :inert="example === 'consent'" class="text-link" @click="toggleConsent">
+            <button
+              v-if="!consent"
+              type="button"
+              :inert="example === 'consent'"
+              class="text-link"
+              @click="toggleConsent"
+            >
               Opt in
             </button>
           </div>
@@ -224,7 +237,7 @@ async function evaluate() {
       <section class="stream" aria-label="Local event stream">
         <div class="stream-heading">
           <h2><span class="signal" :class="{ paused: !consent }" />Event stream</h2>
-          <button v-if="events.length" @click="events = []">Clear view</button>
+          <button v-if="events.length" type="button" @click="events = []">Clear view</button>
         </div>
         <div v-if="!currentEvent" class="empty">
           <svg viewBox="0 0 340 206" fill="none" stroke="currentColor" aria-hidden="true">

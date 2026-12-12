@@ -49,10 +49,13 @@ const nuxt = `export default defineNuxtConfig({
         <div class="example-copy">
           <p class="eyebrow">Quick start</p>
           <h2>Word from the Shire</h2>
-          <div class="segmented" role="group" aria-label="Example package">
-            <button :aria-pressed="target === 'core'" @click="target = 'core'">TypeScript</button>
-            <button :aria-pressed="target === 'nuxt'" @click="target = 'nuxt'">Nuxt</button>
-          </div>
+          <fieldset>
+            <legend class="sr-only">Example package</legend>
+            <div class="segmented">
+              <button type="button" :aria-pressed="target === 'core'" @click="target = 'core'">TypeScript</button>
+              <button type="button" :aria-pressed="target === 'nuxt'" @click="target = 'nuxt'">Nuxt</button>
+            </div>
+          </fieldset>
           <div class="panel-stack">
             <p :inert="target !== 'core'">
               When Frodo inherits the Ring, pass his location to <code>capture()</code> as an event property. This

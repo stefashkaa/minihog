@@ -210,10 +210,15 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
         <section id="installation">
           <h2><a href="#installation">Installation</a></h2>
           <div class="install-options">
-            <div class="segmented" role="group" aria-label="Installation package">
-              <button :aria-pressed="platform === 'core'" @click="choosePackage('core')">TypeScript</button>
-              <button :aria-pressed="platform === 'nuxt'" @click="choosePackage('nuxt')">Nuxt</button>
-            </div>
+            <fieldset>
+              <legend class="sr-only">Installation package</legend>
+              <div class="segmented">
+                <button type="button" :aria-pressed="platform === 'core'" @click="choosePackage('core')">
+                  TypeScript
+                </button>
+                <button type="button" :aria-pressed="platform === 'nuxt'" @click="choosePackage('nuxt')">Nuxt</button>
+              </div>
+            </fieldset>
             <select v-model="region" aria-label="PostHog region for code examples">
               <option value="eu">EU Cloud</option>
               <option value="us">US Cloud</option>

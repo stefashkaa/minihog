@@ -3,17 +3,21 @@ import { computed } from 'vue';
 
 const props = withDefaults(defineProps<{ code: string; label?: string }>(), { label: 'TypeScript' });
 
-// Only the tokens in the demo snippets need color. Render as text, including user-provided JSON.
-const tokens = computed(() => {
-  const pattern =
-    /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:import|from|export|default|const|function|async|await|if|return|true|false|null|undefined)\b|\b\w+(?=\())/g;
-  return props.code.split(pattern).map((text, i, parts) => {
-    if (i % 2 === 0) return { text };
-    if (text.startsWith('//')) return { text, type: 'comment' };
-    if (/^['"]/.test(text)) return { text, type: 'string' };
-    return { text, type: parts[i + 1]?.startsWith('(') ? 'call' : 'keyword' };
-  });
-});
+// Split off comments and quoted strings before looking for calls or keywords inside code.
+const literals = /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g;
+const identifiers =
+  /(\b(?:import|from|export|default|const|function|async|await|if|return|true|false|null|undefined)\b|\b\w+(?=\())/g;
+
+const tokens = computed(() =>
+  props.code.split(literals).flatMap((part, index) => {
+    if (index % 2 === 1) return { text: part, type: part.startsWith('//') ? 'comment' : 'string' };
+
+    return part.split(identifiers).map((text, i, parts) => {
+      if (i % 2 === 0) return { text };
+      return { text, type: parts[i + 1]?.startsWith('(') ? 'call' : 'keyword' };
+    });
+  })
+);
 </script>
 <template>
   <div class="code-block">

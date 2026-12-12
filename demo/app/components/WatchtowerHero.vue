@@ -92,18 +92,20 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
   position: absolute;
   inset: 0;
 }
-.embers i {
-  position: absolute;
-  width: 2px;
-  height: 4px;
-  background: #ffbe51;
-  border-radius: 50%;
-  box-shadow: 0 0 6px 1px #f54c0c;
-  animation: float 8s infinite linear;
-}
-.embers i:nth-child(even) {
-  animation-duration: 13s;
-  height: 2px;
+@media (prefers-reduced-motion: no-preference) {
+  .embers i {
+    position: absolute;
+    width: 2px;
+    height: 4px;
+    background: #ffbe51;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 1px #f54c0c;
+    animation: float 8s infinite linear;
+  }
+  .embers i:nth-child(even) {
+    animation-duration: 13s;
+    height: 2px;
+  }
 }
 @keyframes float {
   0% {

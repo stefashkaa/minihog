@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 148" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="velvet">
+      <stop stop-color="#cf6b2f"/>
+      <stop offset=".05" stop-color="#571807"/>
+      <stop offset=".16" stop-color="#210907"/>
+      <stop offset=".28" stop-color="#541609"/>
+      <stop offset=".44" stop-color="#370908"/>
+      <stop offset=".68" stop-color="#6f210c"/>
+      <stop offset=".86" stop-color="#2b0905"/>
+      <stop offset=".94" stop-color="#591607"/>
+      <stop offset="1" stop-color="#c05a18"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2="0" y2="1">
+      <stop stop-color="#090402"/>
+      <stop offset=".23" stop-color="#180202" stop-opacity=".06"/>
+      <stop offset=".72" stop-color="#080203" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#130503" stop-opacity=".12"/>
+    </linearGradient>
+    <path id="cloth" d="M4 5H56L55 111 51 117 50 109 49 120 43 127 42 122 41 130 30 145 20 132 19 120 17 128 9 118 8 104 7 114 4 110Z"/>
+  </defs>
+  <use href="#cloth" x="2" y="3" fill="#080301" opacity=".75"/>
+  <use href="#cloth" fill="url(#velvet)"/>
+  <path d="M4 7H56M7 9V105L30 135 53 105V9M9 8V101L30 129 51 101V8M30 61V126" fill="none" stroke="#c78039" stroke-width=".9"/>
+  <path d="M30 76L34 92 30 108 26 92ZM30 113L33 117 30 121 27 117Z" fill="#d0984c"/>
+  <use href="#cloth" fill="url(#shadow)"/>
+  <path d="M0 4H60" stroke="#110805" stroke-width="4"/>
+  <path d="M0 3H60M6 1V6M53 1V6" stroke="#b3723d"/>
+</svg>

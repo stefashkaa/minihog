@@ -12,6 +12,8 @@
     "vercel-build": "pnpm --workspace-root vercel-build"
   },
   "dependencies": {
+    "@fontsource-variable/cinzel": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@minihog/core": "workspace:^",
     "@minihog/nuxt": "workspace:^",
     "ogl": "^1.0.11",

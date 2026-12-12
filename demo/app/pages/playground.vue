@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { useHead } from '#imports';
+import { usePageSeo } from '#imports';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { createMiniHog } from '@minihog/core';
 import type { CaptureEvent, MiniHog } from '@minihog/core';
 import { identify } from '@minihog/core/identity';
 import { createFeatureFlags } from '@minihog/core/flags';
 
-useHead({ title: 'Playground · MiniHog' });
+usePageSeo(
+  'Playground · MiniHog',
+  'Capture an event as Frodo, inspect its JSON, and see what happens when you opt out. Everything stays in this tab.'
+);
 
 const examples = [
   { id: 'capture', label: 'Capture' },

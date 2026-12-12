@@ -1,4 +1,12 @@
-# MiniHog
+<h1>
+  <a href="https://minihog.desourcelabs.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/minihog-map.jpg">
+      <source media="(prefers-color-scheme: light)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/minihog-map-light.jpg">
+      <img alt="MiniHog · Modular PostHog analytics" src="https://github.com/stefashkaa/minihog/blob/main/docs/assets/minihog-map.jpg">
+    </picture>
+  </a>
+</h1>
 
 [![Core](https://img.shields.io/npm/v/@minihog/core?color=blue&logo=typescript)](https://www.npmjs.com/package/@minihog/core)
 [![Nuxt](https://img.shields.io/npm/v/@minihog/nuxt?color=blue&logo=nuxt)](https://www.npmjs.com/package/@minihog/nuxt)
@@ -11,10 +19,10 @@
 
 Modular PostHog analytics for modern browsers. Import the features you use: events, pageviews, autocapture, heatmaps, feature flags, surveys, errors, web vitals, or session replay.
 
-| Package                                    | Purpose                                                |
-| ------------------------------------------ | ------------------------------------------------------ |
-| [`@minihog/core`](packages/core/README.md) | Framework-independent TypeScript client                |
-| [`@minihog/nuxt`](packages/nuxt/README.md) | Nuxt 4 module, same-origin proxy, and deferred startup |
+| Package                                                                                    | Purpose                                                |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| [`@minihog/core`](https://github.com/stefashkaa/minihog/blob/main/packages/core/README.md) | Framework-independent TypeScript client                |
+| [`@minihog/nuxt`](https://github.com/stefashkaa/minihog/blob/main/packages/nuxt/README.md) | Nuxt 4 module, same-origin proxy, and deferred startup |
 
 ## Why MiniHog?
 
@@ -22,11 +30,15 @@ I was using `posthog-js` as usual when Lighthouse flagged several issues: legacy
 
 MiniHog gives each feature its own ESM entry point so your bundler can remove unused features. Its builds target modern browsers without adding polyfills, and every executable module comes from your application build. You choose which features to enable and when collection starts. The Nuxt module adds a same-origin proxy and manual startup, so analytics can wait until critical UI is ready.
 
-[![Lighthouse before and after: posthog-js has legacy and unused JavaScript findings; MiniHog passes both audits with replay and diagnostics still enabled.](docs/assets/lighthouse-comparison.png)](docs/assets/lighthouse-comparison.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/lighthouse-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/stefashkaa/minihog/blob/main/docs/assets/lighthouse-comparison.png">
+  <img alt="Lighthouse flagged legacy and unused JavaScript in posthog-js. MiniHog passed both audits with replay and diagnostics enabled." src="https://github.com/stefashkaa/minihog/blob/main/docs/assets/lighthouse-comparison-dark.png">
+</picture>
 
-The Lighthouse excerpts show zero analytics-related legacy or unused JavaScript findings after switching to MiniHog. Session replay, console and network diagnostics, and web vitals stayed enabled.
+> The Lighthouse excerpts show zero analytics-related legacy or unused JavaScript findings after switching to MiniHog. Session replay, console and network diagnostics, and web vitals stayed enabled.
 
-See the [comparison with posthog-js](COMPARISON.md) for measured bundle sizes, startup CPU, capture timings, and reproduction steps.
+See the [comparison with posthog-js](https://github.com/stefashkaa/minihog/blob/main/COMPARISON.md) for measured bundle sizes, startup CPU, capture timings, and reproduction steps.
 
 ## Browser
 
@@ -46,7 +58,7 @@ startBrowserCapture(analytics);
 analytics.capture('project_opened', { slug: 'example' });
 ```
 
-See the [core guide](packages/core/README.md) for client options, identity, consent, and optional features.
+See the [core guide](https://github.com/stefashkaa/minihog/blob/main/packages/core/README.md) for client options, identity, consent, and optional features.
 
 ## Nuxt
 
@@ -66,18 +78,18 @@ export default defineNuxtConfig({
 
 Set `NUXT_PUBLIC_MINIHOG_KEY` to your public project token. Call `await useMiniHog().start()` when the application is ready to collect analytics.
 
-The module proxies supported ingestion endpoints through `/api/_ph`. See the [Nuxt guide](packages/nuxt/README.md) for automatic startup, consent, and optional diagnostics.
+The module proxies supported ingestion endpoints through `/api/_ph`. See the [Nuxt guide](https://github.com/stefashkaa/minihog/blob/main/packages/nuxt/README.md) for automatic startup, consent, and optional diagnostics.
 
 ## Compatibility
 
-MiniHog targets ES2022 browsers and uses an explicit API with camelCase methods. Migrating from `posthog-js` requires updating calls and checking [supported features](packages/core/README.md#entry-points), [identity migration](packages/core/README.md#identity-and-groups), and [compatibility](packages/core/README.md#compatibility).
+MiniHog targets ES2022 browsers and uses an explicit API with camelCase methods. Migrating from `posthog-js` requires updating calls and checking [supported features](https://github.com/stefashkaa/minihog/blob/main/packages/core/README.md#entry-points), [identity migration](https://github.com/stefashkaa/minihog/blob/main/packages/core/README.md#identity-and-groups), and [compatibility](https://github.com/stefashkaa/minihog/blob/main/packages/core/README.md#compatibility).
 
 MiniHog is an independent project and is not affiliated with PostHog.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, the demo, and checks. Report vulnerabilities through [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](https://github.com/stefashkaa/minihog/blob/main/CONTRIBUTING.md) for development setup, the demo, and checks. Report vulnerabilities through [SECURITY.md](https://github.com/stefashkaa/minihog/blob/main/SECURITY.md).
 
 ## License
 
-The packages and demo are MIT licensed. See [third-party notices](THIRD_PARTY_NOTICES.md) for the bundled rrweb recorder.
+The packages and demo are MIT licensed. See [third-party notices](https://github.com/stefashkaa/minihog/blob/main/THIRD_PARTY_NOTICES.md) for the bundled rrweb recorder.

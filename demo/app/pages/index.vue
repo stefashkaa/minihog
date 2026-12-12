@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { usePageSeo } from '#imports';
 import { computed, ref } from 'vue';
+
+usePageSeo(
+  'MiniHog · Modular PostHog analytics',
+  'One Eye to track them all. Start with a 3.62 KiB gzipped event core. Import feature flags, web vitals, or session replay separately.'
+);
 
 const target = ref<'core' | 'nuxt'>('core');
 const guide = computed(() => (target.value === 'nuxt' ? '/docs?package=nuxt' : '/docs'));

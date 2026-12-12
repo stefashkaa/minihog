@@ -14,14 +14,6 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      title: 'MiniHog · Modular PostHog analytics',
-      meta: [
-        {
-          name: 'description',
-          content:
-            'A small TypeScript client for PostHog. Import events, replay, web vitals, and other features separately. Includes a Nuxt module with deferred startup.'
-        }
-      ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]
     }
   }

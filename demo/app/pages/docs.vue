@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { useHead, useRoute, useRouter } from '#imports';
+import { usePageSeo, useRoute, useRouter } from '#imports';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
-useHead({ title: 'Documentation · MiniHog' });
+usePageSeo(
+  'Documentation · MiniHog',
+  'Set up MiniHog in TypeScript or Nuxt, capture your first event, and control when PostHog receives data.'
+);
 
 const route = useRoute();
 const router = useRouter();

@@ -43,7 +43,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  min-height: clamp(102px, 14.5svh, 152px);
+  min-height: clamp(102px, var(--vh) * 14.5, 152px);
   border-top: 1px solid #d9ad6745;
 }
 .explore {
@@ -119,7 +119,7 @@
     transform: rotate(90deg);
   }
 }
-@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+@container viewport (max-width: 760px) or (max-aspect-ratio: 4/5) {
   .facts {
     grid-template-columns: 1fr 1fr;
     gap: 24px 16px;

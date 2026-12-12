@@ -408,7 +408,7 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
   position: sticky;
   top: 2rem;
   align-self: start;
-  max-height: calc(100dvh - 4rem);
+  max-height: calc(var(--vh-100) - 4rem);
   overflow: auto;
   scroll-padding-block: 0.5rem;
   padding: 0.25rem 0.5rem 1rem;

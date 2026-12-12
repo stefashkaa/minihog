@@ -50,7 +50,7 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: var(--vh-100);
   background: #0a0807;
   padding-top: var(--header-height);
 }
@@ -65,7 +65,7 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
   --eye-x: 75.04%;
   --eye-y: 26.72%;
   position: absolute;
-  width: min(135vw, 229svh, 2280px);
+  width: min(135vw, var(--vh) * 229, 2280px);
   aspect-ratio: 1672 / 941;
   left: calc(50% + min(24vw, 366px));
   top: 32%;
@@ -117,7 +117,7 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
     opacity: 0.8;
   }
   100% {
-    transform: translate(9vw, -22vh) rotate(75deg);
+    transform: translate(9vw, calc(var(--vh) * -22)) rotate(75deg);
     opacity: 0;
   }
 }
@@ -125,25 +125,25 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
   flex: 1;
   display: flex;
   align-items: center;
-  padding-block: clamp(44px, 6svh, 96px);
+  padding-block: clamp(44px, var(--vh) * 6, 96px);
 }
-@media (max-height: 710px) {
+@container viewport (max-height: 710px) {
   .hero-content {
     padding-block: 22px;
   }
 }
-@media (max-height: 580px) and (min-aspect-ratio: 6/5) {
+@container viewport (max-height: 580px) and (min-aspect-ratio: 6/5) {
   .hero-content {
     padding-block: 12px;
-    min-height: calc(100svh - var(--header-height));
+    min-height: calc(var(--vh-100) - var(--header-height));
   }
   .painting {
-    top: 40svh;
+    top: calc(var(--vh) * 40);
   }
 }
-@media (max-width: 760px) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 4/5) {
+@container viewport ((max-width: 760px) and (max-aspect-ratio: 6/5)) or (max-aspect-ratio: 4/5) {
   .hero {
-    --scene-height: clamp(208px, min(48svh, 100svh - 365px), 610px);
+    --scene-height: clamp(208px, min(var(--vh) * 48, var(--vh-100) - 365px), 610px);
     min-height: auto;
     padding: 0;
   }
@@ -160,20 +160,20 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
     background: linear-gradient(to top, #0a0807 66px, transparent 34%, transparent 77%, #0a08078a 100%);
   }
   .hero-content {
-    min-height: 100svh;
+    min-height: var(--vh-100);
     padding-top: var(--scene-height);
     padding-bottom: 36px;
     justify-content: center;
   }
 }
-@media (max-width: 760px) and (max-height: 720px) and (max-aspect-ratio: 6/5) {
+@container viewport (max-width: 760px) and (max-height: 720px) and (max-aspect-ratio: 6/5) {
   .hero-content {
     padding-bottom: 24px;
   }
 }
-@media (min-width: 500px) and (max-width: 760px) and (max-height: 900px) and (max-aspect-ratio: 6/5) {
+@container viewport (min-width: 500px) and (max-width: 760px) and (max-height: 900px) and (max-aspect-ratio: 6/5) {
   .hero {
-    --scene-height: 42svh;
+    --scene-height: calc(var(--vh) * 42);
   }
 }
 </style>

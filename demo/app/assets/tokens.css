@@ -8,7 +8,10 @@
   --muted: #beb7ad;
   --display: 'Cinzel Variable', Georgia, serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
-  --header-height: clamp(64px, 10svh, 98px);
+  /* The Firefox iOS bootstrap overrides these units when toolbars resize the small viewport. */
+  --vh: 1svh;
+  --vh-100: 100svh;
+  --header-height: clamp(64px, var(--vh) * 10, 98px);
   --gutter: clamp(24px, 7vw, 116px);
 }
 

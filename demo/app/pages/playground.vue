@@ -344,6 +344,7 @@ async function evaluate() {
 .examples button {
   flex: auto;
   padding-inline: 0.4rem;
+  outline-offset: -5px;
   font-weight: 600;
 }
 

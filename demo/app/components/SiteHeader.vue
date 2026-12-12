@@ -3,9 +3,9 @@
     <div class="container header-inner">
       <SiteWordmark />
       <nav aria-label="Main navigation">
-        <NuxtLink to="/">Overview</NuxtLink>
-        <NuxtLink to="/docs">Docs</NuxtLink>
-        <NuxtLink to="/playground">Playground</NuxtLink>
+        <NuxtLink to="/"><span>Overview</span></NuxtLink>
+        <NuxtLink to="/docs"><span>Docs</span></NuxtLink>
+        <NuxtLink to="/playground"><span>Playground</span></NuxtLink>
       </nav>
       <a
         class="github"
@@ -55,6 +55,14 @@ nav a:hover,
 nav .router-link-active,
 .github:hover {
   color: var(--gold);
+}
+/* The link spans the full header height. Keep its outline clear of the viewport edge and active marker. */
+nav a:focus-visible {
+  outline: none;
+}
+nav a:focus-visible span {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
 }
 nav a::before,
 nav a::after {

@@ -9,7 +9,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 20px;
+  scroll-padding-block: 20px;
 }
 body {
   margin: 0;
@@ -64,6 +64,7 @@ select:disabled {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
+  scroll-margin-block: 1lh;
 }
 ::selection {
   background: #7c441e;
@@ -211,6 +212,7 @@ a.button.secondary:hover {
 }
 .segmented button {
   border: 1px solid transparent;
+  outline-offset: 1px;
   background: none;
   padding: 6px 14px;
   color: var(--muted);

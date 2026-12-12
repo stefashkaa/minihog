@@ -410,6 +410,7 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
   align-self: start;
   max-height: calc(100dvh - 4rem);
   overflow: auto;
+  scroll-padding-block: 0.5rem;
   padding: 0.25rem 0.5rem 1rem;
 }
 
@@ -467,11 +468,17 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
 }
 
 .docs-content {
+  --section-offset: 1rem;
+  --focus-gap: 1lh;
   min-width: 0;
 }
 
 .docs-content section {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: var(--section-offset);
+}
+
+.docs-content :deep(:focus-visible) {
+  scroll-margin-block: calc(var(--section-offset) + var(--focus-gap)) var(--focus-gap);
 }
 
 .docs-content section + section {
@@ -510,6 +517,7 @@ h2 a:hover {
 
 .docs-content p a {
   color: var(--text);
+  outline-offset: 1px;
   text-decoration: underline;
   text-decoration-color: var(--gold);
   text-underline-offset: 0.24em;
@@ -567,6 +575,8 @@ select:hover {
 }
 
 .entry summary {
+  /* A partially visible, multiline row can otherwise stay behind the sticky Contents bar. */
+  --focus-gap: 4lh;
   display: grid;
   grid-template-columns: 11rem 1fr auto;
   align-items: center;
@@ -627,6 +637,7 @@ select:hover {
     justify-content: space-between;
     gap: 0.5rem;
     max-height: none;
+    overflow: visible;
     margin-bottom: 2rem;
     padding: 0.75rem 0;
     background: var(--bg);
@@ -642,8 +653,8 @@ select:hover {
     display: block;
   }
 
-  .docs-content section {
-    scroll-margin-top: 4rem;
+  .docs-content {
+    --section-offset: 4rem;
   }
 }
 

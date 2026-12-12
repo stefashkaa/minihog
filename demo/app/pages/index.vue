@@ -88,6 +88,9 @@ const nuxt = `export default defineNuxtConfig({
   </main>
 </template>
 <style scoped>
+.hero {
+  --hero-controls-width: 410px;
+}
 .hero-copy {
   width: fit-content;
 }
@@ -128,7 +131,7 @@ h1 span {
 }
 .hero-actions,
 .install {
-  width: min(100%, 410px);
+  width: min(100%, var(--hero-controls-width));
 }
 .chapters {
   --space: clamp(64px, 8vw, 125px);
@@ -242,9 +245,8 @@ h1 span {
   }
 }
 @media (max-width: 1000px), (max-height: 710px) {
-  .hero-actions,
-  .install {
-    width: min(100%, 370px);
+  .hero {
+    --hero-controls-width: 370px;
   }
   .hero-actions a {
     padding: 8px 10px;
@@ -268,6 +270,11 @@ h1 span {
   .hero-copy .eyebrow,
   h1 {
     margin-bottom: 13px;
+  }
+}
+@media (max-width: 740px) and (min-aspect-ratio: 6/5) {
+  .hero {
+    --hero-controls-width: max(18rem, 49vw);
   }
 }
 @media (max-width: 365px), (max-width: 740px) and (min-aspect-ratio: 6/5) {

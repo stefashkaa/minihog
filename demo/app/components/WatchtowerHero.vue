@@ -20,7 +20,13 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
     <div class="scene" aria-hidden="true">
       <div class="painting">
         <img alt="" src="/images/watchtower.webp" width="1672" height="941" fetchpriority="high" />
-        <FrameworkRange />
+        <FrameworkRange>
+          <!-- <template #vue><img src="~/assets/frameworks/vue.svg" alt="" /></template> -->
+          <!-- <template #react><img src="~/assets/frameworks/react.svg" alt="" /></template> -->
+          <template #typescript><img src="~/assets/frameworks/typescript.svg" alt="" /></template>
+          <!-- <template #angular><img src="~/assets/frameworks/angular.svg" alt="" /></template> -->
+          <!-- <template #svelte><img src="~/assets/frameworks/svelte-chain.svg" alt="" /></template> -->
+        </FrameworkRange>
         <LazyHeroEye v-if="target && motionAllowed" :target="target" />
         <div v-if="motionAllowed" class="embers">
           <i
@@ -69,7 +75,7 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
     linear-gradient(to right, transparent, black 18%, black 89%, transparent);
   mask-composite: intersect;
 }
-img {
+.painting > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -143,13 +149,13 @@ img {
     height: calc(var(--scene-height) + 72px);
   }
   .painting {
-    top: 42%;
+    top: 40%;
     left: 50%;
-    width: max(215vw, var(--scene-height) * 2.65);
-    mask-image: linear-gradient(transparent, black 12%);
+    width: min(260vw, var(--scene-height) * 2.75);
+    mask-image: radial-gradient(ellipse 25% 68% at var(--eye-x) 40%, black 66%, transparent);
   }
   .scene::after {
-    background: linear-gradient(to top, #0a0807 8%, #0a0807a6 23%, transparent 45%, transparent 77%, #0a08078a 100%);
+    background: linear-gradient(to top, #0a0807 66px, transparent 34%, transparent 77%, #0a08078a 100%);
   }
   .hero-content {
     min-height: 100svh;

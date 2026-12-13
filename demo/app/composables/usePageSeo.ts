@@ -89,7 +89,7 @@ export function usePageSeo(key: keyof typeof pages) {
       {
         key: 'minihog-schema',
         type: 'application/ld+json',
-        innerHTML: JSON.stringify(schema).replaceAll('<', '\\u003c')
+        innerHTML: JSON.stringify(schema).replaceAll('<', String.raw`\u003c`)
       }
     ]
   });

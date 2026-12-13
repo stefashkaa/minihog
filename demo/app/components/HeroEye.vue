@@ -13,15 +13,24 @@ onMounted(() => {
   let render: EyeRenderer['draw'] | undefined;
   let dispose: (() => void) | undefined;
   let disposed = false;
-  async function fallback() {
+  function fallback() {
+    if (disposed) return;
+    void startMainThreadRenderer().catch(() => {
+      // The tower artwork already includes a static Eye if the renderer can't load or start.
+      cleanup?.();
+    });
+  }
+
+  async function startMainThreadRenderer() {
     dispose?.();
+    dispose = undefined;
     render = undefined;
     sync();
     const { createEyeRenderer } = await import('../lib/eye-renderer');
     if (disposed || !container) return;
     const canvas = document.createElement('canvas');
     const renderer = createEyeRenderer(canvas);
-    if (!renderer) return;
+    if (!renderer) return cleanup?.();
     canvas.removeAttribute('style');
     container.replaceChildren(canvas);
     render = renderer.draw;
@@ -31,24 +40,29 @@ onMounted(() => {
 
   function startRenderer() {
     const canvas = document.createElement('canvas');
-    if (typeof Worker === 'undefined' || !canvas.transferControlToOffscreen) return void fallback();
+    if (typeof Worker === 'undefined' || !canvas.transferControlToOffscreen) return fallback();
 
     // Cold WebGL context creation can block input while the browser starts its GPU process.
     try {
       const surface = canvas.transferControlToOffscreen();
       const worker = new Worker(new URL('../lib/eye.worker.ts', import.meta.url), { type: 'module' });
-      dispose = () => worker.terminate();
+      dispose = () => {
+        worker.onerror = null;
+        worker.onmessage = null;
+        worker.terminate();
+        canvas.remove();
+      };
       worker.onerror = fallback;
       worker.onmessage = ({ data }: MessageEvent<boolean>) => {
         if (disposed) return;
-        if (!data) return void fallback();
+        if (!data) return fallback();
         render = (frame) => worker.postMessage(frame);
         sync();
       };
       worker.postMessage(surface, [surface]);
       container?.append(canvas);
     } catch {
-      void fallback();
+      fallback();
     }
   }
 
@@ -89,7 +103,6 @@ onMounted(() => {
     cancelAnimationFrame(frame);
     if (render && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
-  startRenderer();
   const observer = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
     sync();
@@ -99,14 +112,16 @@ onMounted(() => {
   document.documentElement.addEventListener('pointerleave', center);
   document.addEventListener('visibilitychange', sync);
   cleanup = () => {
+    if (disposed) return;
+    disposed = true;
     observer.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener('pointermove', follow);
     document.documentElement.removeEventListener('pointerleave', center);
     document.removeEventListener('visibilitychange', sync);
-    disposed = true;
     dispose?.();
   };
+  startRenderer();
 });
 onBeforeUnmount(() => cleanup?.());
 </script>

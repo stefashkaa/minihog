@@ -131,10 +131,13 @@ pre {
 }
 .eyebrow::before {
   content: '';
+}
+.eyebrow::before,
+.eyebrow::after {
   flex: 0 0 53px;
   height: 12px;
   background: currentColor;
-  mask: url('/flourish.svg') left center / contain no-repeat;
+  mask: url('./flourish.svg') center / contain no-repeat;
 }
 .button {
   display: inline-flex;

@@ -204,13 +204,10 @@ h1 span {
   }
   .hero-copy .eyebrow::before,
   .hero-copy .eyebrow::after {
-    content: '';
-    height: 12px;
-    flex: 0 0 34px;
-    background: currentColor;
-    mask: url('/flourish.svg') center / contain no-repeat;
+    flex-basis: 34px;
   }
   .hero-copy .eyebrow::after {
+    content: '';
     transform: scaleX(-1);
   }
   h1 {

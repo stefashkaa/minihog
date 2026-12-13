@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 12">
+  <linearGradient id="fade" gradientUnits="userSpaceOnUse" x2="40">
+    <stop offset="0" stop-opacity="0"/>
+    <stop offset="1"/>
+  </linearGradient>
+  <path d="M0 6H40" stroke="url(#fade)" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/>
+  <path d="M47 0l8 6-8 6-8-6Zm0 2-5 4 5 4 5-4Z" fill-rule="evenodd"/>
+  <path d="m47 4 2.7 2L47 8l-2.7-2Z"/>
+</svg>

@@ -181,6 +181,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+pnpmfileChecksum: sha256-JKs2sjSxT5J8H3FmNnWjoZLa8yxHxK/19mkUCFJrfbY=
+
 importers:
 
   .:
@@ -260,9 +262,6 @@ importers:
 
   demo:
     dependencies:
-      '@desource/context7-widget-nuxt':
-        specifier: ^0.5.0
-        version: 0.5.0(5320c7bd088af1af40429100a6c5cec1)
       '@fontsource-variable/cinzel':
         specifier: ^5.3.1
         version: 5.3.1
@@ -282,6 +281,9 @@ importers:
         specifier: ^3.5.47
         version: 3.5.47(typescript@6.0.3)
     devDependencies:
+      '@desource/context7-widget-nuxt':
+        specifier: ^0.5.0
+        version: 0.5.0(5320c7bd088af1af40429100a6c5cec1)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12

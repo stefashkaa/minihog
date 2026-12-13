@@ -90,7 +90,14 @@ function onError({ question }: { question: string }) {
   inherits: false;
   initial-value: 0%;
 }
-.docs-chat :deep([part='messages']) {
+/* Reserve the header and the smallest single-line composer plus footer.
+   Extra lines cover the artwork without resizing it. */
+.docs-chat :deep([part='panel']::before) {
+  content: '';
+  position: absolute;
+  inset: 61px 0 93px;
+  z-index: -1;
+  pointer-events: none;
   --chat-ring-fade: 0%;
   --ring-edge: color-mix(in srgb, #100e0c, #100e0ce6 var(--chat-ring-fade));
   background:
@@ -102,7 +109,7 @@ function onError({ question }: { question: string }) {
     ),
     url('/images/ring.webp') var(--ring-position, 92%) 0 / auto 110% no-repeat;
 }
-.docs-chat :deep([part='messages']:has(> [part~='user-message'])) {
+.docs-chat :deep([part='panel']:has([part~='user-message'])::before) {
   --chat-ring-fade: 100%;
 }
 @media (max-width: 520px) {
@@ -146,6 +153,16 @@ function onError({ question }: { question: string }) {
 .docs-chat :deep([part='send-button']) {
   border-radius: 5px;
 }
+.docs-chat :deep([part='input']) {
+  /* Context7 sets height from scrollHeight, which includes padding but excludes borders. */
+  border: 0;
+  padding-block: 11px;
+  line-height: 1.25;
+}
+.docs-chat :deep([part='input']:not(:focus-visible)) {
+  outline: 1px solid var(--c7-control-border);
+  outline-offset: -1px;
+}
 .docs-chat :deep([part='input']:focus-visible) {
   outline-offset: -1px;
 }
@@ -153,13 +170,16 @@ function onError({ question }: { question: string }) {
   background: linear-gradient(110deg, #ffdfa4, var(--gold));
 }
 @media (max-height: 450px) {
+  .docs-chat :deep([part='panel']::before) {
+    inset-block: 45px 85px;
+  }
   .docs-chat :deep([part='header']),
   .docs-chat :deep([part='composer']) {
     padding-block: 6px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .docs-chat :deep([part='messages']) {
+  .docs-chat :deep([part='panel']::before) {
     transition: --chat-ring-fade 250ms ease-out;
   }
   .docs-chat :deep(button svg) {

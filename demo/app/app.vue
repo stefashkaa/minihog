@@ -4,5 +4,6 @@
     <SiteHeader />
     <NuxtPage />
     <SiteFooter />
+    <DocsChat />
   </div>
 </template>

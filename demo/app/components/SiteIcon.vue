@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'book' | 'terminal' | 'arrow' | 'external' | 'github' | 'down' | 'copy' | 'check';
+  name: 'book' | 'terminal' | 'arrow' | 'external' | 'github' | 'down' | 'copy' | 'check' | 'ask';
 }>();
 </script>
 
@@ -17,7 +17,16 @@ defineProps<{
     stroke-linecap="round"
     aria-hidden="true"
   >
-    <g v-if="name === 'book'">
+    <g v-if="name === 'ask'">
+      <path
+        d="M21.5 11c0 4.65-4.25 8-9.5 8a11 11 0 0 1-3-.4L4 21l1.2-4.4A7.4 7.4 0 0 1 2.5 11C2.5 6.4 6.75 3 12 3s9.5 3.4 9.5 8Z"
+      />
+      <g class="iris">
+        <path d="M6.5 11q5.5-6 11 0-5.5 6-11 0Z" stroke-width="1.35" />
+        <path d="M12 8q-2.5 3 0 6 2.5-3 0-6Z" fill="currentColor" stroke="none" />
+      </g>
+    </g>
+    <g v-else-if="name === 'book'">
       <path d="M12 6c-3-2-6-2.5-10-2v14c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v14M5 8q2.5 0 4 1m6 0q1.5-1 4-1" />
       <path class="page" opacity="0" d="M12 6q4-4 9-4v14q-5 0-9 4" />
     </g>
@@ -54,6 +63,18 @@ defineProps<{
   }
   a:is(:hover, :focus-visible) .icon-arrow path {
     transform: translateX(4px);
+  }
+  button:is(:hover, :focus-visible) .iris {
+    transform-origin: 12px 11px;
+    animation: look 480ms ease-in-out;
+  }
+  @keyframes look {
+    30% {
+      transform: scaleY(0.08);
+    }
+    65% {
+      transform: scaleY(1.15);
+    }
   }
   a:is(:hover, :focus-visible) .icon-external path {
     transform: translate(3px, -3px);

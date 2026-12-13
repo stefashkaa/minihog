@@ -66,9 +66,12 @@ const nuxt = `export default defineNuxtConfig({
               <code>await useMiniHog().start()</code> when your app is ready. Until then, even the Eye sees nothing.
             </p>
           </div>
-          <NuxtLink class="text-link" :to="guide"
-            >Read the setup guide <SiteIcon name="arrow" width="16" height="16"
-          /></NuxtLink>
+          <div class="guide-actions">
+            <NuxtLink class="text-link" :to="guide"
+              >Setup guide <SiteIcon name="arrow" width="16" height="16"
+            /></NuxtLink>
+            <DocsChatButton />
+          </div>
         </div>
         <div class="panel-stack">
           <CodeBlock :inert="target !== 'core'" :code="capture" label="analytics.ts" />

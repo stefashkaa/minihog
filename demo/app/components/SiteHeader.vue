@@ -7,15 +7,18 @@
         <NuxtLink to="/docs"><span>Docs</span></NuxtLink>
         <NuxtLink to="/playground"><span>Playground</span></NuxtLink>
       </nav>
-      <a
-        class="github"
-        href="https://github.com/stefashkaa/minihog"
-        aria-label="GitHub repository"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <SiteIcon name="github" /><span>GitHub</span><SiteIcon name="external" width="14" height="14" />
-      </a>
+      <div class="tools">
+        <DocsChatButton primary />
+        <a
+          class="github"
+          href="https://github.com/stefashkaa/minihog"
+          aria-label="GitHub repository"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <SiteIcon name="github" /><span>GitHub</span><SiteIcon name="external" width="14" height="14" />
+        </a>
+      </div>
     </div>
   </header>
 </template>
@@ -99,21 +102,51 @@ nav .router-link-active::after {
   transform: translateX(-50%) rotate(45deg) scale(1);
   transition-delay: 60ms;
 }
-.github {
+.tools {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tools .ask-eye,
+.github {
   gap: 10px;
   border: 1px solid #d2b18057;
   padding: 9px 17px;
   border-radius: 5px;
   background: #110f0c66;
   font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--text);
+}
+.tools .ask-eye {
+  gap: 7px;
+  padding-inline: 13px;
+  border-color: #edc17b66;
+  background: #edc17b0d;
+  color: var(--gold);
+}
+.tools .ask-eye:hover {
+  border-color: var(--gold);
+  background: #edc17b1c;
 }
 .github:hover {
   border-color: var(--gold);
 }
 .github svg:last-child {
   color: var(--gold);
+}
+@media (max-width: 1030px) {
+  .github span,
+  .github svg:last-child {
+    display: none;
+  }
+  .github {
+    padding: 10px 6px;
+    margin-right: -6px;
+    border: 0;
+    background: none;
+  }
 }
 @media (max-width: 760px) {
   .header-inner {
@@ -128,16 +161,41 @@ nav .router-link-active::after {
   nav a {
     font-size: 0.82rem;
   }
-  nav a:first-child,
-  .github span,
-  .github svg:last-child {
+  nav a:first-child {
     display: none;
   }
-  .github {
-    padding: 10px 6px;
-    margin-right: -6px;
-    border: 0;
-    background: none;
+  .tools .ask-eye {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 520px) {
+  .tools .ask-eye :deep(.label) {
+    display: none;
+  }
+  .tools .ask-eye {
+    padding: 7px;
+  }
+  .tools {
+    gap: 8px;
+  }
+}
+@media (max-width: 400px) {
+  .header-inner,
+  nav {
+    gap: 9px;
+  }
+}
+@media (max-width: 352px) {
+  .header-inner .wordmark {
+    font-size: 0.92rem;
+    gap: 4px;
+  }
+  .header-inner :deep(.wordmark img) {
+    width: 21px;
+  }
+  nav a {
+    font-size: 0.75rem;
   }
 }
 </style>

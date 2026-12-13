@@ -179,7 +179,7 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
       module.
     </PageBanner>
     <div class="container docs-layout">
-      <aside class="docs-sidebar">
+      <aside class="docs-sidebar" aria-label="Contents">
         <div class="contents-title eyebrow">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
             <circle cx="16" cy="16" r="11.5" />
@@ -199,6 +199,7 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
             {{ label }}
           </a>
         </nav>
+        <DocsChatButton />
         <NuxtLink class="text-link" to="/playground"
           >Open playground <SiteIcon name="arrow" width="16" height="16"
         /></NuxtLink>
@@ -467,6 +468,12 @@ const payload = flags.getFeatureFlagPayload('mountain_pass');`;
   display: none;
 }
 
+.docs-sidebar .text-link {
+  display: block;
+  width: fit-content;
+  margin-top: 0.75rem;
+}
+
 .docs-content {
   --section-offset: 1rem;
   --focus-gap: 1lh;
@@ -644,6 +651,7 @@ select:hover {
     border-bottom: 1px solid var(--line);
   }
 
+  .contents-title,
   .docs-sidebar nav,
   .docs-sidebar .text-link {
     display: none;
@@ -671,10 +679,6 @@ select:hover {
 }
 
 @media (max-width: 370px) {
-  .contents-title svg {
-    display: none;
-  }
-
   .segmented button {
     padding-inline: 0.65rem;
   }

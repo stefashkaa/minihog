@@ -15,8 +15,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/images/**': artwork,
     '/favicon.svg': artwork,
-    '/chevron.svg': artwork,
-    '/flourish.svg': artwork
+    '/chevron.svg': artwork
   },
   features: { inlineStyles: true },
   hooks: {

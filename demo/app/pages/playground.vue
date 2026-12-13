@@ -6,10 +6,7 @@ import type { CaptureEvent, MiniHog } from '@minihog/core';
 import { identify } from '@minihog/core/identity';
 import { createFeatureFlags } from '@minihog/core/flags';
 
-usePageSeo(
-  'Playground · MiniHog',
-  'Capture an event as Frodo, inspect its JSON, and see what happens when you opt out. Everything stays in this tab.'
-);
+usePageSeo('playground');
 
 const examples = [
   { id: 'capture', label: 'Capture' },

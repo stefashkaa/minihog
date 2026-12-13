@@ -6,7 +6,13 @@ withDefaults(defineProps<{ eyebrow: string; title: string; artwork?: 'watchtower
 
 <template>
   <header class="banner" :class="artwork">
-    <img :src="`/images/${artwork}.webp`" fetchpriority="high" alt="" />
+    <img
+      :src="`/images/${artwork}.webp`"
+      :width="artwork === 'ring' ? 1983 : 1672"
+      :height="artwork === 'ring' ? 793 : 941"
+      fetchpriority="high"
+      alt=""
+    />
     <div class="container">
       <p class="eyebrow">{{ eyebrow }}</p>
       <h1>{{ title }}</h1>
@@ -30,6 +36,7 @@ img {
   top: calc(52% + var(--header-height) / 2);
   left: calc(50% + min(24vw, 360px));
   width: clamp(1100px, 111vw, 1620px);
+  height: auto;
   transform: translate(-75%, -27%);
   mask-image: linear-gradient(90deg, transparent 25%, #0003 53%, black 70%, black 92%, transparent);
 }

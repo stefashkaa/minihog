@@ -1,10 +1,33 @@
 import { defineNuxtConfig } from 'nuxt/config';
 import { firefoxViewportBootstrap } from './app/lib/firefox-viewport';
+import { defaultSiteUrl } from './shared/seo';
+
+const artwork = { headers: { 'cache-control': 'public, max-age=2592000' } }; // 30 days
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-05-30',
   modules: ['@minihog/nuxt', '@desource/context7-widget-nuxt'],
   devtools: { enabled: false },
+  runtimeConfig: {
+    public: { siteUrl: defaultSiteUrl, siteIndexable: true }
+  },
+  nitro: { compressPublicAssets: true },
+  routeRules: {
+    '/images/**': artwork,
+    '/favicon.svg': artwork,
+    '/chevron.svg': artwork,
+    '/flourish.svg': artwork
+  },
+  features: { inlineStyles: true },
+  hooks: {
+    'build:manifest'(manifest) {
+      // Leave speculative loading to NuxtLink. The Eye and analytics have their own startup conditions.
+      for (const chunk of Object.values(manifest)) chunk.prefetch = false;
+    }
+  },
+  experimental: {
+    defaults: { nuxtLink: { prefetchOn: { interaction: true, visibility: false } } }
+  },
   css: ['~/assets/styles.css'],
   minihog: { start: 'manual' },
   context7Widget: {

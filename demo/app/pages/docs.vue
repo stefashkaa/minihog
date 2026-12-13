@@ -2,10 +2,7 @@
 import { usePageSeo, useRoute, useRouter } from '#imports';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
-usePageSeo(
-  'Documentation · MiniHog',
-  'Set up MiniHog in TypeScript or Nuxt, capture your first event, and control when PostHog receives data.'
-);
+usePageSeo('docs');
 
 const route = useRoute();
 const router = useRouter();

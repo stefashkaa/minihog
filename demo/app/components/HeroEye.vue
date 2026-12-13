@@ -1,92 +1,59 @@
 <script setup lang="ts">
-import { Mesh, Program, Renderer, Triangle } from 'ogl';
+import type { EyeRenderer } from '../lib/eye-renderer';
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 
 const props = defineProps<{ target: HTMLElement }>();
 const holder = useTemplateRef<HTMLElement>('holder');
-const vertex = `
-attribute vec2 uv;
-attribute vec2 position;
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = vec4(position, 0., 1.);
-}
-`;
-
-const fragment = `
-precision highp float;
-varying vec2 vUv;
-uniform float time;
-uniform vec2 gaze;
-
-float hash(vec2 p) {
-  vec3 q = fract(p.xyx * vec3(.1031, .103, .0973));
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f *= f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-
-void main() {
-  // Work in the painting's coordinates. Only the iris moves inside the crown.
-  vec2 p = (vUv - .5) * vec2(270., 180.);
-  vec2 iris = p - gaze * vec2(30., 13.);
-  float radius = length(iris);
-  vec2 direction = iris / max(.1, radius);
-  // Flow outward along the iris, breaking up the spokes with smaller eddies.
-  vec2 flow = direction * 9. + vec2(.04 * radius - time * .76, time * .35);
-  float flicker = noise(flow) + .42 * noise(flow * 2.5);
-  vec2 turbulence = direction * 26. + flicker * 3. - time * .6;
-  float fire = noise(turbulence + radius * .09);
-  float rays = noise(turbulence * 2.3 + fire * 3.5);
-  float energy = .08 + .82 * fire + .48 * rays + .43 * flicker;
-
-  // Keep the rim ragged where the flames meet the pupil.
-  float slit = abs(iris.x) + .011 * iris.y * iris.y - 10.;
-  slit += (fire + rays - 1.) * 1.45;
-  energy += .92 * exp(-abs(slit - 1.) * .48);
-  energy *= 1. - .4 * smoothstep(34., 90., radius);
-  vec3 flame = vec3(1.1, .33, .024) * energy;
-  flame.g += .68 * max(0., energy - .92);
-  flame.b += .45 * max(0., energy - 1.44);
-  vec3 shadow = vec3(.038, .012, .006) + vec3(.33, .046, 0.) * fire * smoothstep(-9., 0., slit);
-  vec3 color = mix(shadow, flame, smoothstep(-2., 1., slit));
-
-  // Cover the painted slit even at maximum gaze. Feather the fire into the art.
-  float core = 1. - smoothstep(.8, 1.4, length(p / vec2(24., 42.)));
-  float edge = length(p / vec2(102., 59.));
-  float halo = (1. - smoothstep(.45, 1., edge)) * (.16 + .4 * fire);
-  float alpha = max(core, max(halo, 1. - smoothstep(1., 9., slit)));
-  gl_FragColor = vec4(color, alpha);
-}
-`;
-
 let cleanup: (() => void) | undefined;
 onMounted(() => {
   const container = holder.value;
   const target = props.target;
   if (!container) return;
 
-  // The server-rendered painting also serves as the fallback without WebGL.
-  const canvas = document.createElement('canvas');
-  if (!canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, depth: false })) return;
-  const renderer = new Renderer({ canvas, width: 540, height: 360, alpha: true, depth: false });
-  const gl = renderer.gl;
-  const gaze: [number, number] = [0, 0];
-  const uniforms = { time: { value: 0 }, gaze: { value: gaze } };
-  const program = new Program(gl, { vertex, fragment, uniforms });
-  const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
-  canvas.style.width = '100%';
-  canvas.style.height = '100%';
-  container.append(canvas);
+  let render: EyeRenderer['draw'] | undefined;
+  let dispose: (() => void) | undefined;
+  let disposed = false;
+  async function fallback() {
+    dispose?.();
+    render = undefined;
+    sync();
+    const { createEyeRenderer } = await import('../lib/eye-renderer');
+    if (disposed || !container) return;
+    const canvas = document.createElement('canvas');
+    const renderer = createEyeRenderer(canvas);
+    if (!renderer) return;
+    canvas.removeAttribute('style');
+    container.replaceChildren(canvas);
+    render = renderer.draw;
+    dispose = renderer.dispose;
+    sync();
+  }
 
+  function startRenderer() {
+    const canvas = document.createElement('canvas');
+    if (typeof Worker === 'undefined' || !canvas.transferControlToOffscreen) return void fallback();
+
+    // Cold WebGL context creation can block input while the browser starts its GPU process.
+    try {
+      const surface = canvas.transferControlToOffscreen();
+      const worker = new Worker(new URL('../lib/eye.worker.ts', import.meta.url), { type: 'module' });
+      dispose = () => worker.terminate();
+      worker.onerror = fallback;
+      worker.onmessage = ({ data }: MessageEvent<boolean>) => {
+        if (disposed) return;
+        if (!data) return void fallback();
+        render = (frame) => worker.postMessage(frame);
+        sync();
+      };
+      worker.postMessage(surface, [surface]);
+      container?.append(canvas);
+    } catch {
+      void fallback();
+    }
+  }
+
+  let time = 0;
+  const gaze: [number, number] = [0, 0];
   let x = 0;
   let y = 0;
   const follow = (event: PointerEvent) => {
@@ -115,13 +82,14 @@ onMounted(() => {
     const easing = 1 - Math.exp(-elapsed / 85);
     gaze[0] += (x - gaze[0]) * easing;
     gaze[1] += (y - gaze[1]) * easing;
-    uniforms.time.value += elapsed * 0.001;
-    renderer.render({ scene: mesh });
+    time += elapsed * 0.001;
+    render?.([time, gaze[0], gaze[1]]);
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    if (render && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
+  startRenderer();
   const observer = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;
     sync();
@@ -136,7 +104,8 @@ onMounted(() => {
     window.removeEventListener('pointermove', follow);
     document.documentElement.removeEventListener('pointerleave', center);
     document.removeEventListener('visibilitychange', sync);
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    disposed = true;
+    dispose?.();
   };
 });
 onBeforeUnmount(() => cleanup?.());
@@ -156,5 +125,7 @@ onBeforeUnmount(() => cleanup?.());
 }
 .hero-eye :deep(canvas) {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 </style>

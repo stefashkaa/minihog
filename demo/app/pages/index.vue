@@ -2,10 +2,7 @@
 import { usePageSeo } from '#imports';
 import { computed, ref } from 'vue';
 
-usePageSeo(
-  'MiniHog · Modular PostHog analytics',
-  'One Eye to track them all. Start with a 3.62 KiB gzipped event core. Import feature flags, web vitals, or session replay separately.'
-);
+usePageSeo('home');
 
 const target = ref<'core' | 'nuxt'>('core');
 const guide = computed(() => (target.value === 'nuxt' ? '/docs?package=nuxt' : '/docs'));
@@ -80,7 +77,7 @@ const nuxt = `export default defineNuxtConfig({
       </section>
     </div>
     <section class="closing">
-      <img src="/images/ring.webp" loading="lazy" alt="" />
+      <img src="/images/ring.webp" width="1983" height="793" loading="lazy" alt="" />
       <div class="container">
         <p class="eyebrow">Playground</p>
         <h2>Try on the Ring</h2>
@@ -174,6 +171,7 @@ h1 span {
 .closing img {
   position: absolute;
   width: clamp(1050px, 108vw, 1710px);
+  height: auto;
   top: 50%;
   left: calc(50% + min(24vw, 360px));
   transform: translate(-73%, -50%);

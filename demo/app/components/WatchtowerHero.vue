@@ -60,6 +60,8 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  /* At fractional zoom, the artwork can extend one device pixel past the gradient overlay. */
+  mask-image: linear-gradient(to top, transparent 1px, black 3px);
 }
 .painting {
   --eye-x: 75.04%;
@@ -149,15 +151,16 @@ onBeforeUnmount(() => preference?.removeEventListener('change', updateMotion));
   }
   .scene {
     height: calc(var(--scene-height) + 72px);
+    mask-image: linear-gradient(to top, transparent 66px, black 34%, black 77%, rgb(0 0 0 / 46%));
+  }
+  .scene::after {
+    content: none;
   }
   .painting {
     top: 40%;
     left: 50%;
     width: min(260vw, var(--scene-height) * 2.75);
     mask-image: radial-gradient(ellipse 25% 68% at var(--eye-x) 40%, black 66%, transparent);
-  }
-  .scene::after {
-    background: linear-gradient(to top, #0a0807 66px, transparent 34%, transparent 77%, #0a08078a 100%);
   }
   .hero-content {
     min-height: var(--vh-100);

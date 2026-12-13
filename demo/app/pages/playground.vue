@@ -6,10 +6,7 @@ import type { CaptureEvent, MiniHog } from '@minihog/core';
 import { identify } from '@minihog/core/identity';
 import { createFeatureFlags } from '@minihog/core/flags';
 
-usePageSeo(
-  'Playground · MiniHog',
-  'Capture an event as Frodo, inspect its JSON, and see what happens when you opt out. Everything stays in this tab.'
-);
+usePageSeo('playground');
 
 const examples = [
   { id: 'capture', label: 'Capture' },
@@ -302,10 +299,13 @@ async function evaluate() {
           :label="`${item.id}.ts`"
         />
       </div>
-      <NuxtLink class="text-link" :to="`/docs#${example}`">
-        {{ examples.find((item) => item.id === example)?.label }} guide
-        <SiteIcon name="arrow" width="16" height="16" />
-      </NuxtLink>
+      <div class="guide-actions">
+        <NuxtLink class="text-link" :to="`/docs#${example}`">
+          {{ examples.find((item) => item.id === example)?.label }} guide
+          <SiteIcon name="arrow" width="16" height="16" />
+        </NuxtLink>
+        <DocsChatButton />
+      </div>
     </div>
   </main>
 </template>
@@ -344,6 +344,7 @@ async function evaluate() {
 .examples button {
   flex: auto;
   padding-inline: 0.4rem;
+  outline-offset: -5px;
   font-weight: 600;
 }
 
@@ -551,10 +552,6 @@ dd:last-child,
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0 0 6px 6px;
-}
-
-.playground > .text-link {
-  justify-self: start;
 }
 
 @media (min-width: 851px) {

@@ -109,7 +109,7 @@
   top: 45.9%;
   left: 80.7%;
 }
-@media (max-width: 760px) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 4/5) {
+@container viewport ((max-width: 760px) and (max-aspect-ratio: 6/5)) or (max-aspect-ratio: 4/5) {
   .nuxt,
   .vue {
     bottom: 40%;

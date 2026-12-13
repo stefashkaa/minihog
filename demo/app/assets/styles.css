@@ -8,8 +8,11 @@
   box-sizing: border-box;
 }
 html {
+  /* Use the same height for layout and breakpoints when mobile toolbars move. */
+  container: viewport / size;
+  height: var(--vh-100);
   scroll-behavior: smooth;
-  scroll-padding-top: 20px;
+  scroll-padding-block: 20px;
 }
 body {
   margin: 0;
@@ -64,6 +67,7 @@ select:disabled {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
+  scroll-margin-block: 1lh;
 }
 ::selection {
   background: #7c441e;
@@ -187,6 +191,24 @@ a.button.secondary:hover {
 .text-link svg {
   vertical-align: -0.18em;
 }
+.guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+@media (max-width: 370px) {
+  .guide-actions {
+    gap: 12px;
+  }
+  .guide-actions .text-link,
+  .guide-actions .ask-eye {
+    font-size: 0.85rem;
+  }
+  .guide-actions .text-link svg {
+    display: none;
+  }
+}
 /* Keep the tallest alternative in the layout at every line length. */
 .panel-stack {
   display: grid;
@@ -211,6 +233,7 @@ a.button.secondary:hover {
 }
 .segmented button {
   border: 1px solid transparent;
+  outline-offset: 1px;
   background: none;
   padding: 6px 14px;
   color: var(--muted);

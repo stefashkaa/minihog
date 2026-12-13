@@ -54,6 +54,7 @@ button {
     sans-serif;
   border: 0;
   padding: 8px;
+  outline-offset: -3px;
 }
 button:hover {
   color: var(--gold);

@@ -2,10 +2,7 @@
 import { usePageSeo } from '#imports';
 import { computed, ref } from 'vue';
 
-usePageSeo(
-  'MiniHog · Modular PostHog analytics',
-  'One Eye to track them all. Start with a 3.62 KiB gzipped event core. Import feature flags, web vitals, or session replay separately.'
-);
+usePageSeo('home');
 
 const target = ref<'core' | 'nuxt'>('core');
 const guide = computed(() => (target.value === 'nuxt' ? '/docs?package=nuxt' : '/docs'));
@@ -66,9 +63,12 @@ const nuxt = `export default defineNuxtConfig({
               <code>await useMiniHog().start()</code> when your app is ready. Until then, even the Eye sees nothing.
             </p>
           </div>
-          <NuxtLink class="text-link" :to="guide"
-            >Read the setup guide <SiteIcon name="arrow" width="16" height="16"
-          /></NuxtLink>
+          <div class="guide-actions">
+            <NuxtLink class="text-link" :to="guide"
+              >Setup guide <SiteIcon name="arrow" width="16" height="16"
+            /></NuxtLink>
+            <DocsChatButton />
+          </div>
         </div>
         <div class="panel-stack">
           <CodeBlock :inert="target !== 'core'" :code="capture" label="analytics.ts" />
@@ -77,7 +77,7 @@ const nuxt = `export default defineNuxtConfig({
       </section>
     </div>
     <section class="closing">
-      <img src="/images/ring.webp" loading="lazy" alt="" />
+      <img src="/images/ring.webp" width="1983" height="793" loading="lazy" alt="" />
       <div class="container">
         <p class="eyebrow">Playground</p>
         <h2>Try on the Ring</h2>
@@ -98,11 +98,11 @@ const nuxt = `export default defineNuxtConfig({
   width: fit-content;
 }
 .eyebrow {
-  margin-bottom: clamp(16px, 2.5svh, 30px);
+  margin-bottom: clamp(16px, var(--vh) * 2.5, 30px);
 }
 h1 {
-  font-size: clamp(3rem, min(5.5vw, 9.7svh), 5.3rem);
-  margin: 0 0 clamp(16px, 2.6svh, 30px);
+  font-size: clamp(3rem, min(5.5vw, var(--vh) * 9.7), 5.3rem);
+  margin: 0 0 clamp(16px, var(--vh) * 2.6, 30px);
   letter-spacing: -0.025em;
   word-spacing: 0.015em;
   line-height: 1.07;
@@ -125,7 +125,7 @@ h1 span {
 .hero-actions {
   display: flex;
   gap: 14px;
-  margin-block: clamp(24px, 4svh, 40px) 18px;
+  margin-block: clamp(24px, var(--vh) * 4, 40px) 18px;
 }
 .hero-actions a {
   flex: 1;
@@ -171,6 +171,7 @@ h1 span {
 .closing img {
   position: absolute;
   width: clamp(1050px, 108vw, 1710px);
+  height: auto;
   top: 50%;
   left: calc(50% + min(24vw, 360px));
   transform: translate(-73%, -50%);
@@ -191,7 +192,7 @@ h1 span {
     grid-area: auto;
   }
 }
-@media (max-width: 760px) and (max-aspect-ratio: 6/5), (max-aspect-ratio: 4/5) {
+@container viewport ((max-width: 760px) and (max-aspect-ratio: 6/5)) or (max-aspect-ratio: 4/5) {
   .hero-copy {
     text-align: center;
     max-width: 100%;
@@ -247,7 +248,7 @@ h1 span {
     font-size: 1rem;
   }
 }
-@media (max-width: 1000px), (max-height: 710px) {
+@container viewport (max-width: 1000px) or (max-height: 710px) {
   .hero {
     --hero-controls-width: 370px;
   }
@@ -262,7 +263,7 @@ h1 span {
     margin-bottom: 12px;
   }
 }
-@media (max-height: 720px) {
+@container viewport (max-height: 720px) {
   .hero-actions {
     margin-top: 19px;
   }
@@ -275,17 +276,17 @@ h1 span {
     margin-bottom: 13px;
   }
 }
-@media (max-width: 740px) and (min-aspect-ratio: 6/5) {
+@container viewport (max-width: 740px) and (min-aspect-ratio: 6/5) {
   .hero {
     --hero-controls-width: max(18rem, 49vw);
   }
 }
-@media (max-width: 365px), (max-width: 740px) and (min-aspect-ratio: 6/5) {
+@container viewport (max-width: 365px) or ((max-width: 740px) and (min-aspect-ratio: 6/5)) {
   .hero-actions .primary svg:last-child {
     display: none;
   }
 }
-@media (max-height: 520px) and (min-aspect-ratio: 6/5) {
+@container viewport (max-height: 520px) and (min-aspect-ratio: 6/5) {
   .hero-copy {
     width: 52%;
     min-width: min(18rem, 90vw);
@@ -296,7 +297,7 @@ h1 span {
     margin-bottom: 8px;
   }
   h1 {
-    font-size: min(5.25vw, 9.4svh);
+    font-size: min(5.25vw, var(--vh) * 9.4);
     margin-bottom: 10px;
   }
   .description {
@@ -312,7 +313,7 @@ h1 span {
     min-height: 39px;
   }
 }
-@media (max-height: 355px) {
+@container viewport (max-height: 355px) {
   .nuxt-note,
   .hero-copy .eyebrow {
     display: none;

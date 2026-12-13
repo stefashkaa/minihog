@@ -12,7 +12,6 @@
     "vercel-build": "pnpm --workspace-root vercel-build"
   },
   "dependencies": {
-    "@desource/context7-widget-nuxt": "^0.5.0",
     "@fontsource-variable/cinzel": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@minihog/core": "workspace:^",
@@ -21,6 +20,7 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "@desource/context7-widget-nuxt": "^0.5.0",
     "@types/node": "^26.6.12",
     "nuxt": "^4.7.1",
     "typescript": "^6.0.3",

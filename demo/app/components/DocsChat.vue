@@ -85,10 +85,25 @@ function onError({ question }: { question: string }) {
   height: 32px;
   background: url('/favicon.svg') center / contain no-repeat;
 }
-.docs-chat :deep([part='messages']:has(> [part~='assistant-message']:only-child)) {
+@property --chat-ring-fade {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.docs-chat :deep([part='messages']) {
+  --chat-ring-fade: 0%;
+  --ring-edge: color-mix(in srgb, #100e0c, #100e0ce6 var(--chat-ring-fade));
   background:
-    linear-gradient(#100e0c 15%, #100e0c99 50%, #100e0c38 78%, #100e0c),
+    linear-gradient(
+      var(--ring-edge) 15%,
+      color-mix(in srgb, #100e0c99, #100e0cd9 var(--chat-ring-fade)) 50%,
+      color-mix(in srgb, #100e0c38, rgb(16 14 12 / 75%) var(--chat-ring-fade)) 78%,
+      var(--ring-edge)
+    ),
     url('/images/ring.webp') var(--ring-position, 92%) 0 / auto 110% no-repeat;
+}
+.docs-chat :deep([part='messages']:has(> [part~='user-message'])) {
+  --chat-ring-fade: 100%;
 }
 @media (max-width: 520px) {
   .docs-chat {
@@ -144,6 +159,9 @@ function onError({ question }: { question: string }) {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .docs-chat :deep([part='messages']) {
+    transition: --chat-ring-fade 250ms ease-out;
+  }
   .docs-chat :deep(button svg) {
     transition: transform 180ms ease-out;
   }

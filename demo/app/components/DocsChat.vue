@@ -153,16 +153,6 @@ function onError({ question }: { question: string }) {
 .docs-chat :deep([part='send-button']) {
   border-radius: 5px;
 }
-.docs-chat :deep([part='input']) {
-  /* Context7 sets height from scrollHeight, which includes padding but excludes borders. */
-  border: 0;
-  padding-block: 11px;
-  line-height: 1.25;
-}
-.docs-chat :deep([part='input']:not(:focus-visible)) {
-  outline: 1px solid var(--c7-control-border);
-  outline-offset: -1px;
-}
 .docs-chat :deep([part='input']:focus-visible) {
   outline-offset: -1px;
 }

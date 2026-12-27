@@ -1,30 +1,30 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-// Gzipped KiB from the pinned COMPARISON.md report linked below.
+// Gzipped KiB from the COMPARISON.md report linked below.
 const workloads = {
   events: {
     label: 'Events (standard)',
     minihog: 3.62,
-    posthog: 141.26,
+    posthog: 128.47,
     note: 'Both clients capture custom events. Pageviews and session replay are off.'
   },
   slim: {
     label: 'Events (slim)',
     minihog: 3.62,
-    posthog: 56.76,
+    posthog: 60.28,
     note: 'This run swaps in the slim build of posthog-js. The MiniHog event core stays the same.'
   },
   browser: {
     label: 'Pageviews and clicks',
     minihog: 5.86,
-    posthog: 141.27,
+    posthog: 128.48,
     note: 'Both clients track pageviews and clicks automatically. MiniHog adds the browser import.'
   },
   diagnostics: {
     label: 'Replay and diagnostics',
-    minihog: 37.68,
-    posthog: 233.44,
+    minihog: 37.84,
+    posthog: 217.43,
     note: 'Includes browser capture, heatmaps, session replay, console logs, network timings and web vitals.'
   }
 };
@@ -41,10 +41,7 @@ const result = computed(() => workloads[workload.value]);
         You can track a click without shipping a session recorder. Choose a workload to compare the total size of the
         scripts Chromium downloaded, including code loaded on demand.
       </p>
-      <a
-        class="text-link"
-        href="https://github.com/stefashkaa/minihog/blob/9d3545c0ea556a3f6a8eac8e327fd8f22ec50a9c/COMPARISON.md"
-      >
+      <a class="text-link" href="https://github.com/stefashkaa/minihog/blob/main/COMPARISON.md">
         Reproduce the benchmark <SiteIcon name="external" width="15" height="15" />
       </a>
     </div>
@@ -64,7 +61,7 @@ const result = computed(() => workloads[workload.value]);
           </div>
         </div>
         <div class="reading">
-          <span>posthog-js <small>1.458.7</small></span>
+          <span>posthog-js <small>1.467.13</small></span>
           <strong>{{ result.posthog.toFixed(2) }} KiB</strong>
           <div class="track" aria-hidden="true"><div class="bar" /></div>
         </div>

@@ -17,13 +17,13 @@
     "@minihog/core": "workspace:^",
     "@minihog/nuxt": "workspace:^",
     "ogl": "^1.0.11",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@desource/context7-widget-nuxt": "^0.5.0",
+    "@desource/context7-widget-nuxt": "^0.6.0",
     "@types/node": "^26.6.12",
     "nuxt": "^4.7.1",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.4"
   }
 }
